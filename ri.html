@@ -45,7 +45,7 @@
       --bg-mesh:
         radial-gradient(ellipse 85% 55% at 12% -8%, rgba(56, 189, 248, 0.16), transparent 62%),
         radial-gradient(ellipse 75% 50% at 90% 2%, rgba(168, 85, 247, 0.15), transparent 60%),
-        radial-gradient(ellipse 70% 50% at 50% 108%, rgba(45, 212, 191, 0.10), transparent 65%);
+        radial-gradient(ellipse 70% 55% at 50% 108%, rgba(45, 212, 191, 0.10), transparent 65%);
       --glass: rgba(12, 18, 32, 0.82);
       --glass-strong: rgba(17, 25, 44, 0.96);
       --well: rgba(6, 10, 20, 0.86);
@@ -112,7 +112,6 @@
       box-shadow: var(--shadow-card);
     }
 
-    /* Header */
     .hero-top {
       display: flex;
       align-items: flex-start;
@@ -254,7 +253,6 @@
       border: 1px solid rgba(217, 119, 6, 0.25);
     }
 
-    /* Section Headers & Sub-blocks */
     .sec-head {
       display: flex;
       align-items: center;
@@ -296,16 +294,9 @@
       color: var(--muted);
     }
 
-    /* Metric Blocks */
     .block-grid-4 {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 9px;
-    }
-
-    .block-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 9px;
     }
 
@@ -325,8 +316,7 @@
     }
 
     @media (max-width: 520px) {
-      .block-grid-5,
-      .block-grid-3 {
+      .block-grid-5 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
@@ -398,7 +388,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Target Compliance */
     .target-box {
       margin-top: 12px;
       padding: 11px 12px;
@@ -469,7 +458,6 @@
       color: var(--muted);
     }
 
-    /* Chart & Navigator */
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -576,7 +564,6 @@
       color: var(--ink);
     }
 
-    /* Distribution Buckets */
     .bucket-list {
       display: flex;
       flex-direction: column;
@@ -617,7 +604,23 @@
       color: var(--muted);
     }
 
-    /* Extra KV Cards & Table */
+    .fields-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .field-pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--well);
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+    }
+
     .kv-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
@@ -701,7 +704,6 @@
 </head>
 <body>
   <div class="shell">
-    <!-- Session Overview -->
     <header class="card">
       <div class="hero-top">
         <div class="hero-left">
@@ -729,14 +731,12 @@
       <div class="banner err" id="errBanner"></div>
     </header>
 
-    <!-- All Core Performance Metrics Organized in Blocks -->
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">Core Performance Metrics</div>
         <div class="sec-sub" id="sessionMetaSub">--</div>
       </div>
 
-      <!-- Block 1: FPS & Frame Pacing -->
       <div class="sub-block" style="margin-top: 0; padding-top: 0; border-top: none;">
         <div class="sub-block-title">
           <span>FPS &amp; Frame Pacing</span>
@@ -745,7 +745,6 @@
         <div class="block-grid-4" id="fpsBlocks"></div>
       </div>
 
-      <!-- Block 2: Stability, Percentiles & Power -->
       <div class="sub-block">
         <div class="sub-block-title">
           <span>Stability, Drops &amp; Power</span>
@@ -754,7 +753,6 @@
         <div class="block-grid-5" id="stabilityBlocks"></div>
       </div>
 
-      <!-- Block 3: Average Temperatures (SoC, CPU, GPU, DDR, Battery) -->
       <div class="sub-block">
         <div class="sub-block-title">
           <span>Average Temperatures</span>
@@ -763,7 +761,6 @@
         <div class="block-grid-5" id="tempBlocks"></div>
       </div>
 
-      <!-- Target FPS Compliance -->
       <div class="target-box">
         <div class="target-top">
           <span>Target Compliance (<strong id="targetLabel">120 FPS</strong>)</span>
@@ -785,7 +782,6 @@
       </div>
     </section>
 
-    <!-- Interactive FPS Timeline & Telemetry Navigator -->
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">Interactive FPS Timeline</div>
@@ -815,7 +811,6 @@
       <div class="inspector-strip" id="inspectorStrip"></div>
     </section>
 
-    <!-- FPS Distribution -->
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">FPS Distribution</div>
@@ -824,16 +819,15 @@
       <div class="bucket-list" id="bucketList"></div>
     </section>
 
-    <!-- Additional Fields -->
     <section class="card">
       <div class="sec-head">
-        <div class="sec-title">Additional Session &amp; Summary Fields</div>
+        <div class="sec-title">Recorded Columns &amp; Additional Fields</div>
         <div class="sec-sub" id="extraCount">0 fields</div>
       </div>
+      <div class="fields-bar" id="fieldsBar"></div>
       <div class="kv-grid" id="extraGrid"></div>
     </section>
 
-    <!-- Sample Table -->
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">Sample Breakdown</div>
@@ -886,6 +880,35 @@
         return null;
       }
 
+      // Normalize raw thermal values that arrive in millidegrees (e.g. 57000 or 63548 -> 57.0 or 63.5)
+      function normalizeTemp(val, fieldHint = "") {
+        const n = toNum(val);
+        if (n === null) return null;
+        let t = n;
+        if (/mdeg|millideg|m_c\b/i.test(fieldHint) || Math.abs(t) > 250) {
+          t = t / 1000;
+        } else if (Math.abs(t) > 135 && Math.abs(t) <= 250) {
+          // Some drivers report tenths of a degree (e.g., 425 -> 42.5)
+          t = t / 10;
+        }
+        if (t < -25 || t > 130) return null;
+        return t;
+      }
+
+      // Normalize power values that arrive in mW or uW
+      function normalizePower(val, fieldHint = "") {
+        const n = toNum(val);
+        if (n === null) return null;
+        let p = n;
+        if (/\buw\b|microw/i.test(fieldHint) || Math.abs(p) > 200000) {
+          p = p / 1000000;
+        } else if (/\bmw\b|milliw/i.test(fieldHint) || Math.abs(p) > 80) {
+          p = p / 1000;
+        }
+        if (p < 0 || p > 120) return null;
+        return p;
+      }
+
       function setDark(isDark) {
         document.body.classList.toggle("dark", Boolean(isDark));
         const darkNow = document.body.classList.contains("dark");
@@ -907,31 +930,31 @@
       }
 
       function createSampleSession(seed = 0) {
-        const total = 100;
+        const total = 114;
         const rows = [];
         let sumFps = 0, minFps = Infinity, maxFps = -Infinity;
         let jank = 0, bigJank = 0;
         let sumPower = 0, sumSoc = 0, sumCpu = 0, sumGpu = 0, sumDdr = 0, sumBat = 0;
 
         for (let i = 0; i < total; i++) {
-          const wave = Math.sin((i + seed * 7) * 0.12) * 4.5;
-          const jitter = Math.cos((i + seed * 3) * 0.38) * 1.8;
+          const wave = Math.sin((i + seed * 7) * 0.12) * 3.2;
+          const jitter = Math.cos((i + seed * 3) * 0.38) * 1.4;
           let drop = 0;
-          if ((i + seed) % 25 === 0) {
-            drop = -25;
+          if ((i + seed) % 37 === 0) {
+            drop = -18;
             bigJank += 1;
-          } else if ((i + seed) % 12 === 0) {
-            drop = -10;
+          } else if ((i + seed) % 19 === 0) {
+            drop = -8;
             jank += 1;
           }
-          const fps = Math.max(24, Math.min(125, 118.6 + wave + jitter + drop));
+          const fps = Math.max(30, Math.min(125, 119.2 + wave + jitter + drop));
           const frameMs = +(1000 / fps).toFixed(2);
-          const powerW = +(4.15 + Math.sin(i * 0.08 + seed) * 0.55 + (drop < 0 ? 0.35 : 0)).toFixed(2);
-          const socTemp = +(41.2 + (i / total) * 5.4 + Math.sin(i * 0.15) * 0.4).toFixed(1);
-          const cpuTemp = +(42.0 + (i / total) * 5.8 + Math.cos(i * 0.17) * 0.4).toFixed(1);
-          const gpuTemp = +(40.6 + (i / total) * 5.1 + Math.sin(i * 0.12 + 1) * 0.35).toFixed(1);
-          const ddrTemp = +(38.4 + (i / total) * 3.5 + Math.cos(i * 0.1) * 0.25).toFixed(1);
-          const batTemp = +(35.8 + (i / total) * 3.2 + Math.sin(i * 0.09) * 0.2).toFixed(1);
+          const powerW = +(3.85 + Math.sin(i * 0.08 + seed) * 0.45 + (drop < 0 ? 0.3 : 0)).toFixed(2);
+          const socTemp = +(41.5 + (i / total) * 4.8 + Math.sin(i * 0.15) * 0.35).toFixed(1);
+          const cpuTemp = +(55.2 + (i / total) * 3.6 + Math.cos(i * 0.17) * 0.4).toFixed(1);
+          const gpuTemp = +(43.1 + (i / total) * 4.5 + Math.sin(i * 0.12 + 1) * 0.35).toFixed(1);
+          const ddrTemp = +(40.2 + (i / total) * 3.1 + Math.cos(i * 0.1) * 0.25).toFixed(1);
+          const batTemp = +(36.4 + (i / total) * 2.9 + Math.sin(i * 0.09) * 0.2).toFixed(1);
 
           sumFps += fps;
           if (fps < minFps) minFps = fps;
@@ -975,24 +998,22 @@
         };
       }
 
-      function findFromMap(obj, keys) {
-        if (!obj || typeof obj !== "object") return null;
+      function findRawFromMap(obj, keys) {
+        if (!obj || typeof obj !== "object") return { val: null, key: "" };
         for (const k of keys) {
-          if (Object.prototype.hasOwnProperty.call(obj, k)) {
-            const n = toNum(obj[k]);
-            if (n !== null) return n;
+          if (Object.prototype.hasOwnProperty.call(obj, k) && toNum(obj[k]) !== null) {
+            return { val: obj[k], key: k };
           }
         }
         const lowerEntries = Object.entries(obj);
         for (const k of keys) {
           const target = k.toLowerCase();
           const hit = lowerEntries.find(([ek]) => ek.toLowerCase() === target);
-          if (hit) {
-            const n = toNum(hit[1]);
-            if (n !== null) return n;
+          if (hit && toNum(hit[1]) !== null) {
+            return { val: hit[1], key: hit[0] };
           }
         }
-        return null;
+        return { val: null, key: "" };
       }
 
       function findColIndex(fields, exactList, fallbackPatterns) {
@@ -1012,11 +1033,11 @@
         return -1;
       }
 
-      function avgColumn(rows, fields, colIdx) {
+      function avgNormalizedColumn(rows, fields, colIdx, normalizer) {
         if (colIdx < 0 || !rows.length) return null;
-        const fieldName = fields[colIdx];
+        const fieldName = String(fields[colIdx] || "");
         const nums = rows
-          .map((r) => toNum(Array.isArray(r) ? r[colIdx] : r?.[fieldName]))
+          .map((r) => normalizer(Array.isArray(r) ? r[colIdx] : r?.[fieldName], fieldName))
           .filter((v) => v !== null);
         if (!nums.length) return null;
         return nums.reduce((a, b) => a + b, 0) / nums.length;
@@ -1067,7 +1088,7 @@
 
         const fpsCol = findColIndex(fields, ["fps", "FPS", "real_fps", "avg_fps"], [/\bfps\b/i]);
         const frameMsCol = findColIndex(fields, ["frame_ms", "frametime", "frame_time", "ft_ms", "ms"], [/frame.?ms|frametime/i]);
-        const powerCol = findColIndex(fields, ["power_w", "power", "avg_power", "mw", "power_mw"], [/power/i]);
+        const powerCol = findColIndex(fields, ["power_w", "power", "avg_power", "mw", "power_mw", "pwr"], [/power|\bpwr\b|\bmw\b/i]);
         const socCol = findColIndex(fields, ["soc_temp", "soc", "soc_avg_temp", "temp_soc"], [/soc.*temp|temp.*soc|\bsoc\b/i]);
         const cpuCol = findColIndex(fields, ["cpu_temp", "cpu", "cpu_avg_temp", "temp_cpu"], [/cpu.*temp|temp.*cpu|\bcpu\b/i]);
         const gpuCol = findColIndex(fields, ["gpu_temp", "gpu", "gpu_avg_temp", "temp_gpu"], [/gpu.*temp|temp.*gpu|\bgpu\b/i]);
@@ -1080,37 +1101,39 @@
           ? rows.map((row) => toNum(Array.isArray(row) ? row[fpsCol] : row?.[fields[fpsCol]])).filter((v) => v !== null)
           : [];
 
-        const fpsAvg = findFromMap(summary, ["fpsAvg", "avgFps", "fps_avg", "avg_fps"]) ??
-          findFromMap(session, ["fpsAvg", "avgFps", "fps_avg"]) ??
+        const fpsAvg = toNum(findRawFromMap(summary, ["fpsAvg", "avgFps", "fps_avg", "avg_fps"]).val) ??
+          toNum(findRawFromMap(session, ["fpsAvg", "avgFps", "fps_avg"]).val) ??
           (state.fpsList.length ? state.fpsList.reduce((a, b) => a + b, 0) / state.fpsList.length : null);
 
-        const fpsMin = findFromMap(summary, ["fpsMin", "minFps", "fps_min", "min_fps"]) ??
+        const fpsMin = toNum(findRawFromMap(summary, ["fpsMin", "minFps", "fps_min", "min_fps"]).val) ??
           (state.fpsList.length ? Math.min(...state.fpsList) : null);
 
-        const fpsMax = findFromMap(summary, ["fpsMax", "maxFps", "fps_max", "max_fps"]) ??
+        const fpsMax = toNum(findRawFromMap(summary, ["fpsMax", "maxFps", "fps_max", "max_fps"]).val) ??
           (state.fpsList.length ? Math.max(...state.fpsList) : null);
 
-        const jank = findFromMap(summary, ["jank", "jankCount", "jank_count"]);
-        const bigJank = findFromMap(summary, ["bigJank", "big_jank", "severeJank", "severe_jank", "bigJankCount"]);
+        const jank = toNum(findRawFromMap(summary, ["jank", "jankCount", "jank_count"]).val);
+        const bigJank = toNum(findRawFromMap(summary, ["bigJank", "big_jank", "severeJank", "severe_jank", "bigJankCount"]).val);
 
-        let powerAvg = findFromMap(summary, ["powerAvg", "avgPower", "power_avg", "powerW", "power"]);
+        const pwrSumHit = findRawFromMap(summary, ["powerAvg", "avgPower", "power_avg", "powerW", "power", "pwr"]);
+        let powerAvg = pwrSumHit.val !== null ? normalizePower(pwrSumHit.val, pwrSumHit.key) : null;
         if (powerAvg === null && powerCol >= 0) {
-          const pAvg = avgColumn(rows, fields, powerCol);
-          if (pAvg !== null) {
-            powerAvg = /mw/i.test(fields[powerCol]) ? pAvg / 1000 : pAvg;
-          }
+          powerAvg = avgNormalizedColumn(rows, fields, powerCol, normalizePower);
         }
 
-        const socAvg = findFromMap(summary, ["socTempAvg", "socAvgTemp", "soc_temp_avg", "socTemp", "soc_temp", "soc"]) ??
-          avgColumn(rows, fields, socCol);
-        const cpuAvg = findFromMap(summary, ["cpuTempAvg", "cpuAvgTemp", "cpu_temp_avg", "cpuTemp", "cpu_temp", "cpu"]) ??
-          avgColumn(rows, fields, cpuCol);
-        const gpuAvg = findFromMap(summary, ["gpuTempAvg", "gpuAvgTemp", "gpu_temp_avg", "gpuTemp", "gpu_temp", "gpu"]) ??
-          avgColumn(rows, fields, gpuCol);
-        const ddrAvg = findFromMap(summary, ["ddrTempAvg", "ddrAvgTemp", "ddr_temp_avg", "ddrTemp", "ddr_temp", "ddr", "ramTempAvg", "memTempAvg"]) ??
-          avgColumn(rows, fields, ddrCol);
-        const batAvg = findFromMap(summary, ["batteryTempAvg", "batTempAvg", "battery_temp_avg", "bat_temp_avg", "batteryTemp", "batTemp", "bat_temp", "battery_temp"]) ??
-          avgColumn(rows, fields, batCol);
+        function resolveTemp(keys, colIdx) {
+          const hit = findRawFromMap(summary, keys);
+          if (hit.val !== null) {
+            const norm = normalizeTemp(hit.val, hit.key);
+            if (norm !== null) return norm;
+          }
+          return avgNormalizedColumn(rows, fields, colIdx, normalizeTemp);
+        }
+
+        const socAvg = resolveTemp(["socTempAvg", "socAvgTemp", "soc_temp_avg", "socTemp", "soc_temp", "soc"], socCol);
+        const cpuAvg = resolveTemp(["cpuTempAvg", "cpuAvgTemp", "cpu_temp_avg", "cpuTemp", "cpu_temp", "cpu"], cpuCol);
+        const gpuAvg = resolveTemp(["gpuTempAvg", "gpuAvgTemp", "gpu_temp_avg", "gpuTemp", "gpu_temp", "gpu"], gpuCol);
+        const ddrAvg = resolveTemp(["ddrTempAvg", "ddrAvgTemp", "ddr_temp_avg", "ddrTemp", "ddr_temp", "ddr", "ramTempAvg", "memTempAvg"], ddrCol);
+        const batAvg = resolveTemp(["batteryTempAvg", "batTempAvg", "battery_temp_avg", "bat_temp_avg", "batteryTemp", "batTemp", "bat_temp", "battery_temp"], batCol);
 
         const p1Low = percentile(state.fpsList, 1);
         const p5Low = percentile(state.fpsList, 5);
@@ -1142,7 +1165,6 @@
           p1Low, p5Low, stdDev, smoothness
         };
 
-        // Header
         $("title").textContent = session.appName || "Untitled Session";
         const g = gradeSession(fpsAvg, jank, bigJank, state.targetFps);
         $("gradePill").className = `pill ${g.cls}`;
@@ -1202,7 +1224,6 @@
       function renderCoreMetricBlocks() {
         const m = state.metrics;
 
-        // Block 1: FPS & Frame Pacing (Avg, Min, Max, 1% Low, 5% Low, Mean Frame Time, Swing, Smoothness)
         const fpsCards = [
           blockCard(
             "Average FPS", "AVG",
@@ -1266,7 +1287,7 @@
           ? `AVG ${m.fpsAvg.toFixed(1)} · P1 ${isNum(m.p1Low) ? m.p1Low.toFixed(1) : "--"} · P5 ${isNum(m.p5Low) ? m.p5Low.toFixed(1) : "--"}`
           : "No FPS data";
 
-        // Block 2: Jank, Big Jank, Average Power, Efficiency, Sample Count
+        const hasPower = isNum(m.powerAvg) && m.powerAvg > 0;
         const stabCards = [
           blockCard(
             "Jank", "JANK",
@@ -1291,15 +1312,14 @@
             isNum(m.powerAvg) ? m.powerAvg.toFixed(2) : "--",
             isNum(m.powerAvg) ? "W" : "",
             "var(--violet)",
-            "Average draw"
+            isNum(m.powerAvg) ? (m.powerAvg === 0 ? "Zero/unreported rail" : "Average draw") : "No power rail"
           ),
           blockCard(
             "FPS / Watt", "EFF",
-            isNum(m.powerAvg) && isNum(m.fpsAvg) && m.powerAvg > 0
-              ? (m.fpsAvg / m.powerAvg).toFixed(1) : "--",
-            isNum(m.powerAvg) && isNum(m.fpsAvg) && m.powerAvg > 0 ? "FPS/W" : "",
+            hasPower && isNum(m.fpsAvg) ? (m.fpsAvg / m.powerAvg).toFixed(1) : "--",
+            hasPower && isNum(m.fpsAvg) ? "FPS/W" : "",
             "var(--teal)",
-            "Power efficiency"
+            hasPower ? "Power efficiency" : "Needs > 0W power"
           ),
           blockCard(
             "Total Samples", "PTS",
@@ -1312,7 +1332,6 @@
         $("stabilityBlocks").innerHTML = stabCards.join("");
         $("stabilityNote").textContent = `Jank: ${isNum(m.jank) ? Math.round(m.jank) : "--"} · BigJank: ${isNum(m.bigJank) ? Math.round(m.bigJank) : "--"}`;
 
-        // Block 3: SoC, CPU, GPU, DDR, Battery Average Temps
         const tempList = [
           { label: "SoC Avg Temp", tag: "SOC", val: m.socAvg, tone: "var(--rose)" },
           { label: "CPU Avg Temp", tag: "CPU", val: m.cpuAvg, tone: "var(--amber)" },
@@ -1397,6 +1416,10 @@
       }
 
       function renderExtra(session, summary) {
+        $("fieldsBar").innerHTML = state.fields.length
+          ? state.fields.map((f, i) => `<span class="field-pill">[${i}] ${escapeHtml(f)}</span>`).join("")
+          : `<span class="empty-msg">No field names list provided.</span>`;
+
         const skipSession = new Set(["appName", "pkg", "version", "time", "durationMs", "device", "summary"]);
         const skipSummary = new Set([
           "fpsAvg", "fpsMin", "fpsMax", "jank", "bigJank", "powerAvg", "durationMs",
@@ -1468,11 +1491,11 @@
         wrap.innerHTML = `<table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table>`;
       }
 
-      function getRowVal(idx, colIdx) {
+      function getRowVal(idx, colIdx, normalizer = toNum) {
         if (colIdx < 0 || idx < 0 || idx >= state.rows.length) return null;
         const row = state.rows[idx];
-        const fieldName = state.fields[colIdx];
-        return toNum(Array.isArray(row) ? row[colIdx] : row?.[fieldName]);
+        const fieldName = String(state.fields[colIdx] || "");
+        return normalizer(Array.isArray(row) ? row[colIdx] : row?.[fieldName], fieldName);
       }
 
       function updateInspector(idx) {
@@ -1499,7 +1522,7 @@
         }
 
         const fpsVal = vals[idx];
-        const rawFt = getRowVal(idx, state.colMap.frameMsCol);
+        const rawFt = getRowVal(idx, state.colMap.frameMsCol, toNum);
         const ftMs = rawFt !== null ? `${rawFt.toFixed(2)} ms` : (fpsVal > 0 ? `${(1000 / fpsVal).toFixed(2)} ms` : "--");
         const diffTarget = fpsVal - state.targetFps;
         const diffAvg = isNum(m.fpsAvg) ? fpsVal - m.fpsAvg : null;
@@ -1514,18 +1537,18 @@
         ];
 
         const extraCols = [
-          ["POWER", state.colMap.powerCol, "W"],
-          ["SOC TEMP", state.colMap.socCol, "°C"],
-          ["CPU TEMP", state.colMap.cpuCol, "°C"],
-          ["GPU TEMP", state.colMap.gpuCol, "°C"],
-          ["DDR TEMP", state.colMap.ddrCol, "°C"],
-          ["BAT TEMP", state.colMap.batCol, "°C"]
+          ["POWER", state.colMap.powerCol, "W", normalizePower, 2],
+          ["SOC TEMP", state.colMap.socCol, "°C", normalizeTemp, 1],
+          ["CPU TEMP", state.colMap.cpuCol, "°C", normalizeTemp, 1],
+          ["GPU TEMP", state.colMap.gpuCol, "°C", normalizeTemp, 1],
+          ["DDR TEMP", state.colMap.ddrCol, "°C", normalizeTemp, 1],
+          ["BAT TEMP", state.colMap.batCol, "°C", normalizeTemp, 1]
         ];
 
-        for (const [label, col, unit] of extraCols) {
-          const v = getRowVal(idx, col);
+        for (const [label, col, unit, normFn, digits] of extraCols) {
+          const v = getRowVal(idx, col, normFn);
           if (v !== null) {
-            cells.push([label, `${v.toFixed(unit === "W" ? 2 : 1)}${unit}`]);
+            cells.push([label, `${v.toFixed(digits)}${unit}`]);
           }
         }
 
