@@ -1542,6 +1542,7 @@
         $("targetDetail").textContent = `≥${cutoff.toFixed(0)} FPS: ${hits}/${state.fpsList.length} (${pct.toFixed(1)}%)`;
       }
 
+      // 5-FPS distribution from lowest FPS to highest FPS, omitting any 0% band
       function renderBuckets() {
         const list = state.fpsList;
         if (!list.length) {
@@ -1550,8 +1551,11 @@
           return;
         }
 
-        const minObserved = Math.max(1, Math.floor((Math.min(...list) - 1) / 5) * 5 + 1);
-        const maxObserved = Math.max(minObserved + 4, Math.ceil(Math.max(...list) / 5) * 5);
+        const minFps = Math.min(...list);
+        const maxFps = Math.max(...list);
+        const startBand = Math.max(1, Math.floor((minFps - 1) / 5) * 5 + 1);
+        const endBand = Math.max(startBand + 4, Math.ceil(maxFps / 5) * 5);
+
         const palette = [
           "var(--rose)", "var(--amber)", "var(--cyan)", "var(--blue)",
           "var(--teal)", "var(--violet)"
@@ -1559,7 +1563,7 @@
 
         const activeBands = [];
         let colorIdx = 0;
-        for (let low = minObserved; low <= maxObserved; low += 5) {
+        for (let low = startBand; low <= endBand; low += 5) {
           const high = low + 4;
           const count = list.filter((v) => v >= low && v <= high).length;
           if (count > 0) {
@@ -1573,10 +1577,10 @@
           colorIdx += 1;
         }
 
-        const aboveCount = list.filter((v) => v > maxObserved).length;
+        const aboveCount = list.filter((v) => v > endBand).length;
         if (aboveCount > 0) {
           activeBands.push({
-            label: `${maxObserved + 1}+ FPS`,
+            label: `${endBand + 1}+ FPS`,
             count: aboveCount,
             pct: (aboveCount / list.length) * 100,
             color: "var(--violet)"
@@ -1584,7 +1588,7 @@
         }
 
         const total = list.length;
-        $("bucketSummary").textContent = `5-FPS steps · ${activeBands.length} active bands · ${total} samples`;
+        $("bucketSummary").textContent = `5-FPS steps · ${minFps.toFixed(1)}–${maxFps.toFixed(1)} FPS · ${activeBands.length} active · ${total} samples`;
 
         if (!activeBands.length) {
           $("bucketList").innerHTML = `<div class="empty-msg">No positive FPS samples in range.</div>`;
@@ -1795,7 +1799,6 @@
         const plotW = Math.max(cssW - padL - padR, 20);
         const plotH = Math.max(cssH - padT - padB, 20);
 
-        // Start Y-axis at the lowest FPS and end at the highest FPS
         const minY = Math.min(...vals, minVal);
         let maxY = Math.max(...vals, maxVal);
         if (maxY <= minY) {
