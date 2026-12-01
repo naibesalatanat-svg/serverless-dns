@@ -45,7 +45,7 @@
       --bg-mesh:
         radial-gradient(ellipse 85% 55% at 12% -8%, rgba(56, 189, 248, 0.16), transparent 62%),
         radial-gradient(ellipse 75% 50% at 90% 2%, rgba(168, 85, 247, 0.15), transparent 60%),
-        radial-gradient(ellipse 70% 50% at 50% 108%, rgba(45, 212, 191, 0.10), transparent 65%);
+        radial-gradient(ellipse 70% 55% at 50% 108%, rgba(45, 212, 191, 0.10), transparent 65%);
       --glass: rgba(12, 18, 32, 0.82);
       --glass-strong: rgba(17, 25, 44, 0.96);
       --well: rgba(6, 10, 20, 0.86);
@@ -112,7 +112,6 @@
       box-shadow: var(--shadow-card);
     }
 
-    /* Header with App Icon + Version + Device Date */
     .hero-top {
       display: flex;
       align-items: flex-start;
@@ -299,7 +298,6 @@
       border: 1px solid rgba(217, 119, 6, 0.25);
     }
 
-    /* Section Headers & Sub-blocks */
     .sec-head {
       display: flex;
       align-items: center;
@@ -505,7 +503,6 @@
       color: var(--muted);
     }
 
-    /* Classic Precision Timeline Chart */
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -613,15 +610,16 @@
       color: var(--ink);
     }
 
+    /* 10-FPS Distribution Buckets */
     .bucket-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .bucket-row {
       display: grid;
-      grid-template-columns: 104px 1fr 82px;
+      grid-template-columns: 112px 1fr 86px;
       align-items: center;
       gap: 10px;
       font-family: var(--mono);
@@ -631,6 +629,7 @@
     .bucket-name {
       color: var(--ink-2);
       white-space: nowrap;
+      font-weight: 600;
     }
 
     .bucket-track {
@@ -651,6 +650,7 @@
     .bucket-pct {
       text-align: right;
       color: var(--muted);
+      white-space: nowrap;
     }
 
     .fields-bar {
@@ -753,7 +753,6 @@
 </head>
 <body>
   <div class="shell">
-    <!-- Session Overview with Icon, Version & Device Date -->
     <header class="card">
       <div class="hero-top">
         <div class="hero-brand">
@@ -787,7 +786,6 @@
       <div class="banner err" id="errBanner"></div>
     </header>
 
-    <!-- Core Performance Metrics in Organized Blocks -->
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">Core Performance Metrics</div>
@@ -839,7 +837,6 @@
       </div>
     </section>
 
-    <!-- Classic Precision Timeline Chart & Sample Inspector -->
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">FPS Timeline</div>
@@ -869,16 +866,14 @@
       <div class="inspector-strip" id="inspectorStrip"></div>
     </section>
 
-    <!-- FPS Distribution -->
     <section class="card">
       <div class="sec-head">
-        <div class="sec-title">FPS Distribution</div>
+        <div class="sec-title">FPS Distribution (10-FPS Steps)</div>
         <div class="sec-sub" id="bucketSummary">--</div>
       </div>
       <div class="bucket-list" id="bucketList"></div>
     </section>
 
-    <!-- Recorded Columns & Extra Fields -->
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">Recorded Columns &amp; Additional Fields</div>
@@ -888,7 +883,6 @@
       <div class="kv-grid" id="extraGrid"></div>
     </section>
 
-    <!-- Sample Table -->
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">Sample Breakdown</div>
@@ -941,7 +935,6 @@
         return null;
       }
 
-      // Strictly normalize temperatures into realistic °C; discard out-of-range raw counters (like 6354.8)
       function normalizeTemp(val, fieldHint = "") {
         const n = toNum(val);
         if (n === null) return null;
@@ -1319,7 +1312,6 @@
           p1Low, p5Low, stdDev, smoothness
         };
 
-        // Header: App Icon, Title, Version Name, Source, Exact Device Date
         renderAppIcon(session, summary);
         $("title").textContent = session.appName || "Untitled Session";
         $("versionBadge").textContent = formatVersionLabel(session, summary);
@@ -1532,6 +1524,7 @@
         $("targetDetail").textContent = `≥${cutoff.toFixed(0)} FPS: ${hits}/${state.fpsList.length} (${pct.toFixed(1)}%)`;
       }
 
+      // Every 10 FPS step: 1-10, 11-20, 21-30 ... 111-120, 121-130 ... 161+
       function renderBuckets() {
         const list = state.fpsList;
         if (!list.length) {
@@ -1540,27 +1533,44 @@
           return;
         }
 
-        const buckets = [
-          { name: "≥ 120 FPS", test: (v) => v >= 120, color: "var(--teal)" },
-          { name: "90 – 119 FPS", test: (v) => v >= 90 && v < 120, color: "var(--blue)" },
-          { name: "60 – 89 FPS", test: (v) => v >= 60 && v < 90, color: "var(--cyan)" },
-          { name: "45 – 59 FPS", test: (v) => v >= 45 && v < 60, color: "var(--amber)" },
-          { name: "< 45 FPS", test: (v) => v < 45, color: "var(--rose)" }
+        const peakFps = Math.max(...list, state.targetFps, 120);
+        const topBandStart = Math.max(111, (Math.floor((Math.min(peakFps, 160) - 1) / 10) * 10) + 1);
+        const palette = [
+          "var(--rose)", "var(--rose)", "var(--amber)", "var(--amber)", "var(--amber)",
+          "var(--cyan)", "var(--cyan)", "var(--blue)", "var(--blue)", "var(--teal)",
+          "var(--teal)", "var(--violet)", "var(--teal)", "var(--blue)", "var(--cyan)",
+          "var(--teal)"
         ];
 
-        const total = list.length;
-        $("bucketSummary").textContent = `${total} total samples`;
+        const bands = [];
+        for (let low = 1, idx = 0; low <= topBandStart; low += 10, idx++) {
+          const high = low + 9;
+          bands.push({
+            label: `${low}–${high} FPS`,
+            test: (v) => v >= low && v <= high,
+            color: palette[idx % palette.length]
+          });
+        }
+        const overFloor = topBandStart + 10;
+        bands.push({
+          label: `${overFloor}+ FPS`,
+          test: (v) => v >= overFloor,
+          color: "var(--violet)"
+        });
 
-        $("bucketList").innerHTML = buckets.map((b) => {
+        const total = list.length;
+        $("bucketSummary").textContent = `10-FPS steps · ${total} total samples`;
+
+        $("bucketList").innerHTML = bands.map((b) => {
           const count = list.filter(b.test).length;
           const pct = (count / total) * 100;
           return `
             <div class="bucket-row">
-              <span class="bucket-name">${escapeHtml(b.name)}</span>
+              <span class="bucket-name">${escapeHtml(b.label)}</span>
               <div class="bucket-track">
                 <div class="bucket-bar" style="width: ${pct.toFixed(1)}%; background: ${b.color};"></div>
               </div>
-              <span class="bucket-pct">${pct.toFixed(0)}% (${count})</span>
+              <span class="bucket-pct">${pct.toFixed(1)}% (${count})</span>
             </div>
           `;
         }).join("");
@@ -1782,7 +1792,6 @@
           return padT + plotH - ((clamped - minY) / Math.max(maxY - minY, 1)) * plotH;
         }
 
-        // Classic horizontal & vertical grid
         ctx.font = `10px ${cssVar("--mono") || "monospace"}`;
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
@@ -1801,7 +1810,6 @@
           ctx.fillText(String(Math.round(v)), padL - 7, gy);
         }
 
-        // Subtle vertical ticks
         const vTicks = Math.min(6, Math.max(2, vals.length - 1));
         for (let t = 1; t < vTicks; t++) {
           const vx = Math.round(padL + (plotW / vTicks) * t) + 0.5;
@@ -1813,7 +1821,6 @@
           ctx.stroke();
         }
 
-        // X axis labels
         ctx.textBaseline = "top";
         ctx.fillStyle = cMuted;
         ctx.textAlign = "left";
@@ -1825,7 +1832,6 @@
         ctx.textAlign = "right";
         ctx.fillText(`#${vals.length}`, padL + plotW, padT + plotH + 6);
 
-        // Smooth area fill
         const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
         grad.addColorStop(0, cBlue + "48");
         grad.addColorStop(0.75, cBlue + "14");
@@ -1844,7 +1850,6 @@
         ctx.fillStyle = grad;
         ctx.fill();
 
-        // Reference lines with right-aligned micro tags
         function refLine(val, tag, color, dash) {
           if (!isNum(val)) return;
           const y = yAt(val);
@@ -1870,7 +1875,6 @@
         refLine(avgVal, "AVG", cTeal, [5, 3]);
         refLine(minVal, "MIN", cRose, [2, 4]);
 
-        // Classic crisp FPS trace
         ctx.strokeStyle = cBlue;
         ctx.lineWidth = 2.2;
         ctx.lineJoin = "round";
@@ -1884,7 +1888,6 @@
         });
         ctx.stroke();
 
-        // Active crosshair & floating callout
         if (isNum(highlightIdx) && highlightIdx >= 0 && highlightIdx < vals.length) {
           const hx = xAt(highlightIdx);
           const hy = yAt(vals[highlightIdx]);
@@ -1996,6 +1999,7 @@
             : null;
           renderCoreMetricBlocks();
           updateTarget();
+          renderBuckets();
           updateInspector(state.activeIdx);
           drawChart(state.activeIdx);
         });
