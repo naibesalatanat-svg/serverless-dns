@@ -11,8 +11,8 @@
         radial-gradient(ellipse 85% 55% at 12% -6%, rgba(37, 99, 235, 0.14), transparent 62%),
         radial-gradient(ellipse 75% 50% at 90% 4%, rgba(13, 148, 136, 0.12), transparent 60%),
         radial-gradient(ellipse 70% 55% at 50% 106%, rgba(124, 58, 237, 0.08), transparent 65%);
-      --glass: rgba(255, 255, 255, 0.82);
-      --glass-strong: rgba(255, 255, 255, 0.96);
+      --glass: rgba(255, 255, 255, 0.84);
+      --glass-strong: rgba(255, 255, 255, 0.97);
       --well: rgba(241, 245, 249, 0.92);
       --ink: #090f1c;
       --ink-2: #334155;
@@ -46,9 +46,9 @@
         radial-gradient(ellipse 85% 55% at 12% -8%, rgba(56, 189, 248, 0.16), transparent 62%),
         radial-gradient(ellipse 75% 50% at 90% 2%, rgba(168, 85, 247, 0.15), transparent 60%),
         radial-gradient(ellipse 70% 55% at 50% 108%, rgba(45, 212, 191, 0.10), transparent 65%);
-      --glass: rgba(12, 18, 32, 0.82);
-      --glass-strong: rgba(17, 25, 44, 0.96);
-      --well: rgba(6, 10, 20, 0.86);
+      --glass: rgba(12, 18, 32, 0.84);
+      --glass-strong: rgba(17, 25, 44, 0.97);
+      --well: rgba(6, 10, 20, 0.88);
       --ink: #f8fafc;
       --ink-2: #cbd5e1;
       --muted: #8b9bb4;
@@ -82,7 +82,7 @@
 
     body {
       margin: 0;
-      padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 28px);
+      padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px calc(env(safe-area-inset-bottom, 0px) + 32px);
       min-height: 100vh;
       background-color: var(--bg);
       background-image: var(--bg-mesh);
@@ -90,11 +90,11 @@
       color: var(--ink);
       font-family: var(--sans);
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .shell {
-      max-width: 880px;
+      max-width: 900px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -240,13 +240,8 @@
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
 
-    .btn:hover {
-      border-color: var(--blue);
-    }
-
-    .btn:active {
-      transform: scale(0.96);
-    }
+    .btn:hover { border-color: var(--blue); }
+    .btn:active { transform: scale(0.96); }
 
     .meta-strip {
       margin-top: 10px;
@@ -358,21 +353,15 @@
     }
 
     @media (max-width: 760px) {
-      .block-grid-6 {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-      .block-grid-4 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+      .block-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .block-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 520px) {
-      .block-grid-3 {
-        grid-template-columns: 1fr;
-      }
+      .block-grid-3 { grid-template-columns: 1fr; }
     }
 
-    .m-block {
+    .m-block, .freq-card {
       position: relative;
       overflow: hidden;
       background: var(--glass-strong);
@@ -381,7 +370,7 @@
       padding: 11px 12px;
     }
 
-    .m-block::after {
+    .m-block::after, .freq-card::after {
       content: "";
       position: absolute;
       top: 0;
@@ -437,26 +426,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .freq-card {
-      position: relative;
-      overflow: hidden;
-      background: var(--glass-strong);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 11px 12px;
-    }
-
-    .freq-card::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2.5px;
-      background: linear-gradient(90deg, var(--tone, var(--blue)), transparent 92%);
-      opacity: 0.92;
     }
 
     .freq-title {
@@ -550,48 +519,121 @@
       color: var(--muted);
     }
 
-    .legend {
+    /* Multi-Graph Stack (Reference-Inspired, High Clarity & Optimized) */
+    .telemetry-stack {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .g-card {
+      background: var(--glass-strong);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 11px 12px 9px;
+    }
+
+    .g-top {
+      display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .g-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .g-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .g-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--well);
+      color: var(--ink-2);
+      border: 1px solid var(--line);
+    }
+
+    .g-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--muted);
     }
 
-    .legend-item {
+    .g-leg-item {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      font-weight: 600;
     }
 
-    .swatch {
-      width: 9px;
-      height: 9px;
-      border-radius: 2.5px;
+    .g-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
       display: inline-block;
     }
 
-    .chart-box {
+    .g-canvas-wrap {
       position: relative;
-      border-radius: 16px;
+      border-radius: 12px;
       background: var(--well);
-      border: 1px solid var(--line-strong);
-      padding: 10px 8px 6px;
+      border: 1px solid var(--line);
       overflow: hidden;
     }
 
-    canvas#fpsChart {
+    .g-canvas {
       width: 100%;
-      height: 236px;
+      height: 152px;
       display: block;
       touch-action: none;
       cursor: crosshair;
     }
 
+    .g-canvas.tall {
+      height: 174px;
+    }
+
+    .g-canvas.compact {
+      height: 126px;
+    }
+
+    .g-foot {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .g-foot strong {
+      color: var(--ink-2);
+      font-weight: 700;
+    }
+
     .nav-bar {
-      margin-top: 9px;
+      margin-top: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -625,14 +667,12 @@
       cursor: pointer;
     }
 
-    .nav-btn:hover {
-      border-color: var(--blue);
-    }
+    .nav-btn:hover { border-color: var(--blue); }
 
     .inspector-strip {
       margin-top: 8px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
       gap: 7px;
     }
 
@@ -780,9 +820,7 @@
       white-space: nowrap;
     }
 
-    tr:last-child td {
-      border-bottom: none;
-    }
+    tr:last-child td { border-bottom: none; }
 
     tr.active-row td {
       background: var(--blue-soft);
@@ -893,17 +931,160 @@
 
     <section class="card">
       <div class="sec-head">
-        <div class="sec-title">FPS Timeline</div>
-        <div class="legend">
-          <span class="legend-item"><i class="swatch" style="background: var(--blue);"></i>FPS</span>
-          <span class="legend-item"><i class="swatch" style="background: var(--teal);"></i>AVG</span>
-          <span class="legend-item"><i class="swatch" style="background: var(--rose);"></i>MIN</span>
-          <span class="legend-item"><i class="swatch" style="background: var(--amber);"></i>TARGET</span>
-        </div>
+        <div class="sec-title">Session Graphs (Synced Scrubbing)</div>
+        <div class="sec-sub" id="graphSyncHint">Drag or tap any chart to inspect</div>
       </div>
 
-      <div class="chart-box">
-        <canvas id="fpsChart"></canvas>
+      <div class="telemetry-stack">
+        <!-- 1. FPS & Temperature -->
+        <div class="g-card">
+          <div class="g-top">
+            <div class="g-title-wrap">
+              <span class="g-title">FPS &amp; Temperature</span>
+              <span class="g-badge" id="fpsGraphBadge">--</span>
+            </div>
+            <div class="g-legend">
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--blue);"></i>FPS</span>
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--amber);"></i>TEMP (°C)</span>
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--teal);"></i>AVG</span>
+            </div>
+          </div>
+          <div class="g-canvas-wrap">
+            <canvas class="g-canvas tall" id="chartFpsTemp" data-chart="fpsTemp"></canvas>
+          </div>
+          <div class="g-foot">
+            <span id="fpsGraphFootLeft">AVG: -- · MIN: -- · MAX: --</span>
+            <span id="fpsGraphFootRight">TEMP MAX: --</span>
+          </div>
+        </div>
+
+        <!-- 2. Jank -->
+        <div class="g-card">
+          <div class="g-top">
+            <div class="g-title-wrap">
+              <span class="g-title">JANK</span>
+              <span class="g-badge" id="jankGraphBadge">--</span>
+            </div>
+            <div class="g-legend">
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--cyan);"></i>JANK</span>
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--rose);"></i>BIG JANK</span>
+            </div>
+          </div>
+          <div class="g-canvas-wrap">
+            <canvas class="g-canvas compact" id="chartJank" data-chart="jank"></canvas>
+          </div>
+          <div class="g-foot">
+            <span id="jankGraphFootLeft">Total Jank: -- · Big Jank: --</span>
+            <span id="jankGraphFootRight">Drop Rate: --</span>
+          </div>
+        </div>
+
+        <!-- 3. Frame Time (ms) -->
+        <div class="g-card">
+          <div class="g-top">
+            <div class="g-title-wrap">
+              <span class="g-title">Frame Time (ms)</span>
+              <span class="g-badge" id="ftGraphBadge">--</span>
+            </div>
+            <div class="g-legend">
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--blue);"></i>FRAME MS</span>
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--amber);"></i>BUDGET</span>
+            </div>
+          </div>
+          <div class="g-canvas-wrap">
+            <canvas class="g-canvas" id="chartFrameTime" data-chart="frameTime"></canvas>
+          </div>
+          <div class="g-foot">
+            <span id="ftGraphFootLeft">MAX: -- · AVG: --</span>
+            <span id="ftGraphFootRight">P99: --</span>
+          </div>
+        </div>
+
+        <!-- 4. CPU Usage (%) -->
+        <div class="g-card">
+          <div class="g-top">
+            <div class="g-title-wrap">
+              <span class="g-title">CPU Usage (%)</span>
+              <span class="g-badge" id="cpuUsageBadge">--</span>
+            </div>
+            <div class="g-legend">
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--cyan);"></i>Total</span>
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--teal);"></i>Little / Mid</span>
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--amber);"></i>Prime / High</span>
+            </div>
+          </div>
+          <div class="g-canvas-wrap">
+            <canvas class="g-canvas" id="chartCpuUsage" data-chart="cpuUsage"></canvas>
+          </div>
+          <div class="g-foot">
+            <span id="cpuUsageFootLeft">AVG: -- · MAX: --</span>
+            <span id="cpuUsageFootRight">Cores: --</span>
+          </div>
+        </div>
+
+        <!-- 5. CPU Frequency (MHz) -->
+        <div class="g-card">
+          <div class="g-top">
+            <div class="g-title-wrap">
+              <span class="g-title">CPU Frequency (MHz)</span>
+              <span class="g-badge" id="cpuFreqBadge">--</span>
+            </div>
+            <div class="g-legend">
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--teal);"></i>Cluster A</span>
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--amber);"></i>Cluster B</span>
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--blue);"></i>Mean</span>
+            </div>
+          </div>
+          <div class="g-canvas-wrap">
+            <canvas class="g-canvas" id="chartCpuFreq" data-chart="cpuFreq"></canvas>
+          </div>
+          <div class="g-foot">
+            <span id="cpuFreqFootLeft">AVG: -- · MIN: -- · MAX: --</span>
+            <span id="cpuFreqFootRight">Peak Core: --</span>
+          </div>
+        </div>
+
+        <!-- 6. Power (W) & Capacity (%) -->
+        <div class="g-card">
+          <div class="g-top">
+            <div class="g-title-wrap">
+              <span class="g-title">Power (W) &amp; Capacity (%)</span>
+              <span class="g-badge" id="powerBadge">--</span>
+            </div>
+            <div class="g-legend">
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--blue);"></i>Power (W)</span>
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--cyan);"></i>Capacity (%)</span>
+            </div>
+          </div>
+          <div class="g-canvas-wrap">
+            <canvas class="g-canvas compact" id="chartPower" data-chart="power"></canvas>
+          </div>
+          <div class="g-foot">
+            <span id="powerFootLeft">MAX: -- · MIN: -- · AVG: --</span>
+            <span id="powerFootRight">CAP: --</span>
+          </div>
+        </div>
+
+        <!-- 7. CPU Temperature (°C) -->
+        <div class="g-card">
+          <div class="g-top">
+            <div class="g-title-wrap">
+              <span class="g-title">CPU Temperature (°C)</span>
+              <span class="g-badge" id="cpuTempBadge">--</span>
+            </div>
+            <div class="g-legend">
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--teal);"></i>CPU °C</span>
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--amber);"></i>BAT °C</span>
+            </div>
+          </div>
+          <div class="g-canvas-wrap">
+            <canvas class="g-canvas compact" id="chartCpuTemp" data-chart="cpuTemp"></canvas>
+          </div>
+          <div class="g-foot">
+            <span id="cpuTempFootLeft">MAX: -- · MIN: -- · AVG: --</span>
+            <span id="cpuTempFootRight">BAT MAX: --</span>
+          </div>
+        </div>
       </div>
 
       <div class="nav-bar">
@@ -1105,9 +1286,30 @@
     (function () {
       const $ = (id) => document.getElementById(id);
 
+      const PLOT_PAD_L = 42;
+      const PLOT_PAD_R = 38;
+      const PLOT_PAD_T = 14;
+      const PLOT_PAD_B = 18;
+
       const state = {
         rawData: null,
         fpsList: [],
+        series: {
+          frameMs: [],
+          jank: [],
+          bigJank: [],
+          cpuTotal: [],
+          cpuLow: [],
+          cpuHigh: [],
+          cpuFreqMeanMhz: [],
+          cpuFreqLowMhz: [],
+          cpuFreqHighMhz: [],
+          cpuFreqPeakMhz: [],
+          powerW: [],
+          capacityPct: [],
+          cpuTempC: [],
+          batTempC: []
+        },
         fields: [],
         rows: [],
         colMap: {},
@@ -1115,11 +1317,27 @@
         targetFps: 120,
         manualTarget: false,
         activeIdx: null,
-        isDemo: false
+        isDemo: false,
+        rafId: null,
+        themeCache: {}
       };
 
-      function cssVar(name) {
-        return getComputedStyle(document.body).getPropertyValue(name).trim();
+      function refreshThemeCache() {
+        const s = getComputedStyle(document.body);
+        state.themeCache = {
+          blue: s.getPropertyValue("--blue").trim() || "#38bdf8",
+          cyan: s.getPropertyValue("--cyan").trim() || "#22d3ee",
+          teal: s.getPropertyValue("--teal").trim() || "#2dd4bf",
+          amber: s.getPropertyValue("--amber").trim() || "#fbbf24",
+          rose: s.getPropertyValue("--rose").trim() || "#fb7185",
+          violet: s.getPropertyValue("--violet").trim() || "#c084fc",
+          muted: s.getPropertyValue("--muted").trim() || "#94a3b8",
+          ink: s.getPropertyValue("--ink").trim() || "#f8fafc",
+          line: s.getPropertyValue("--line").trim() || "rgba(148,163,184,0.16)",
+          strong: s.getPropertyValue("--glass-strong").trim() || "#ffffff",
+          mono: s.getPropertyValue("--mono").trim() || "monospace",
+          sans: s.getPropertyValue("--sans").trim() || "sans-serif"
+        };
       }
 
       function escapeHtml(value) {
@@ -1195,18 +1413,14 @@
         }
       }
 
-      function decodeRawIconValue(raw, pkgName = "") {
+      function decodeRawIconValue(raw) {
         if (!raw || typeof raw !== "string") return null;
         const s = raw.trim();
         if (!s) return null;
-
-        if (/^data:image\/[a-zA-Z0-9.+-]+;base64,/.test(s)) {
-          return s;
-        }
+        if (/^data:image\/[a-zA-Z0-9.+-]+;base64,/.test(s)) return s;
         if (/^(https?:\/\/|file:\/\/|content:\/\/|android\.resource:\/\/|\.{0,2}\/|[a-zA-Z0-9_-]+\/)/i.test(s) && !/^[A-Za-z0-9+/=]{80,}$/.test(s.replace(/\s+/g, ""))) {
           return s;
         }
-
         const compact = s.replace(/\s+/g, "");
         if (/^[A-Za-z0-9+/=]{24,}$/.test(compact)) {
           let mime = "image/png";
@@ -1222,39 +1436,18 @@
       function resolveAppIconSrc(session, summary, rootData) {
         const pkg = String(session?.pkg || session?.packageName || "").trim();
         const candidates = [
-          session?.icon,
-          session?.appIcon,
-          session?.app_icon,
-          session?.iconBase64,
-          session?.icon_base64,
-          session?.iconData,
-          session?.icon_data,
-          session?.iconUrl,
-          session?.icon_url,
-          session?.pkgIcon,
-          summary?.icon,
-          summary?.appIcon,
-          summary?.iconBase64,
-          rootData?.icon,
-          rootData?.appIcon,
-          rootData?.iconBase64
+          session?.icon, session?.appIcon, session?.app_icon, session?.iconBase64, session?.icon_base64,
+          session?.iconData, session?.icon_data, session?.iconUrl, session?.icon_url, session?.pkgIcon,
+          summary?.icon, summary?.appIcon, summary?.iconBase64,
+          rootData?.icon, rootData?.appIcon, rootData?.iconBase64
         ];
 
         if (typeof SessionBridge !== "undefined") {
-          const bridgeFns = [
-            "getAppIcon",
-            "getIconBase64",
-            "getAppIconBase64",
-            "getSessionIcon",
-            "getPackageIcon",
-            "getIcon"
-          ];
+          const bridgeFns = ["getAppIcon", "getIconBase64", "getAppIconBase64", "getSessionIcon", "getPackageIcon", "getIcon"];
           for (const fnName of bridgeFns) {
             if (typeof SessionBridge[fnName] === "function") {
               try {
-                const res = pkg && /pkg|package/i.test(fnName)
-                  ? SessionBridge[fnName](pkg)
-                  : SessionBridge[fnName]();
+                const res = pkg && /pkg|package/i.test(fnName) ? SessionBridge[fnName](pkg) : SessionBridge[fnName]();
                 if (res) candidates.unshift(res);
               } catch (e) {}
             }
@@ -1263,13 +1456,10 @@
 
         for (const c of candidates) {
           if (c && typeof c === "object") {
-            const nested = decodeRawIconValue(
-              c.base64 || c.data || c.uri || c.url || c.src || c.icon,
-              pkg
-            );
+            const nested = decodeRawIconValue(c.base64 || c.data || c.uri || c.url || c.src || c.icon);
             if (nested) return nested;
           } else {
-            const decoded = decodeRawIconValue(c, pkg);
+            const decoded = decodeRawIconValue(c);
             if (decoded) return decoded;
           }
         }
@@ -1279,13 +1469,7 @@
       function renderAppIcon(session, summary, rootData) {
         const box = $("appIconBox");
         const name = String(session?.appName || session?.pkg || "FPS").trim();
-        const initials = name
-          .split(/[\s._-]+/)
-          .filter(Boolean)
-          .slice(0, 2)
-          .map((w) => w[0].toUpperCase())
-          .join("") || "FPS";
-
+        const initials = name.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "FPS";
         const iconSrc = resolveAppIconSrc(session, summary, rootData);
         if (iconSrc) {
           box.innerHTML = `<img src="${escapeHtml(iconSrc)}" alt="${escapeHtml(name)} icon" />`;
@@ -1302,12 +1486,11 @@
 
       function setDark(isDark) {
         document.body.classList.toggle("dark", Boolean(isDark));
+        refreshThemeCache();
         const darkNow = document.body.classList.contains("dark");
         $("themeIcon").textContent = darkNow ? "☀" : "◐";
         $("themeLabel").textContent = darkNow ? "Light" : "Dark";
-        if (state.rawData) {
-          drawChart(state.activeIdx);
-        }
+        if (state.rawData) scheduleDrawAll();
       }
 
       function showError(msg) {
@@ -1329,26 +1512,44 @@
         let sumCpuTemp = 0, minCpuTemp = Infinity, maxCpuTemp = -Infinity;
 
         for (let i = 0; i < total; i++) {
-          const wave = Math.sin((i + seed * 7) * 0.12) * 3.0;
-          const jitter = Math.cos((i + seed * 3) * 0.38) * 1.3;
+          const wave = Math.sin((i + seed * 7) * 0.12) * 2.8;
+          const jitter = Math.cos((i + seed * 3) * 0.38) * 1.1;
           let drop = 0;
+          let rowJank = 0;
+          let rowBig = 0;
           if ((i + seed) % 37 === 0) {
-            drop = -5.9;
+            drop = -14.5;
             bigJank += 1;
+            rowBig = 1;
           } else if ((i + seed) % 19 === 0) {
-            drop = -2.4;
+            drop = -4.2;
             jank += 1;
+            rowJank = 1;
           }
-          const fps = Math.max(113.4, Math.min(121.8, 118.4 + wave + jitter + drop));
+          const fps = Math.max(85.0, Math.min(121.5, 118.6 + wave + jitter + drop));
           const frameMs = +(1000 / fps).toFixed(2);
-          const powerW = +(3.8 + Math.sin(i * 0.08 + seed) * 0.4 + (drop < 0 ? 0.25 : 0)).toFixed(2);
-          const batTemp = +(35.8 + (i / total) * 3.8 + Math.sin(i * 0.11 + seed) * 0.4).toFixed(1);
-          const cpuTemp = +(41.5 + (i / total) * 7.2 + Math.sin(i * 0.14 + seed) * 1.1).toFixed(1);
+          const powerW = +(3.9 + Math.sin(i * 0.08 + seed) * 0.45 + (rowBig ? 0.5 : 0)).toFixed(2);
+          const capPct = Math.max(20, Math.round(92 - (i / total) * 8));
+          const batTemp = +(36.0 + (i / total) * 3.6 + Math.sin(i * 0.11 + seed) * 0.35).toFixed(1);
+          const cpuTemp = +(44.0 + (i / total) * 6.8 + Math.sin(i * 0.14 + seed) * 1.2).toFixed(1);
+
+          const c0 = 1400 + Math.round(Math.abs(Math.sin(i * 0.17 + seed)) * 650);
+          const c1 = 1550 + Math.round(Math.abs(Math.cos(i * 0.15 + seed)) * 650);
+          const c2 = 1650 + Math.round(Math.abs(Math.sin(i * 0.21 + seed)) * 750);
+          const c3 = 1800 + Math.round(Math.abs(Math.cos(i * 0.19 + seed)) * 850);
+          const c4 = 2100 + Math.round(Math.abs(Math.sin(i * 0.13 + seed)) * 900);
+          const c5 = 2250 + Math.round(Math.abs(Math.cos(i * 0.16 + seed)) * 950);
+          const c6 = 2450 + Math.round(Math.abs(Math.sin(i * 0.23 + seed)) * 1050);
+          const c7 = 2700 + Math.round(Math.abs(Math.cos(i * 0.27 + seed)) * 1150);
           const cpuFreqsJson = JSON.stringify([
-            1600000, 1750000, 1800000, 1950000,
-            2200000 + (i % 5) * 80000, 2350000 + (i % 4) * 90000,
-            2600000 + (i % 3) * 100000, 2900000 + (i % 2) * 120000
+            c0 * 1000, c1 * 1000, c2 * 1000, c3 * 1000,
+            c4 * 1000, c5 * 1000, c6 * 1000, c7 * 1000
           ]);
+
+          const cpuLowUsage = +(18 + Math.abs(Math.sin(i * 0.19 + seed)) * 34).toFixed(1);
+          const cpuHighUsage = +(28 + Math.abs(Math.cos(i * 0.11 + seed)) * 46).toFixed(1);
+          const cpuTotalUsage = +Math.min(98, (cpuLowUsage * 0.55 + cpuHighUsage * 0.45) + (rowBig ? 14 : 0)).toFixed(1);
+
           const gpuFreq = seed % 2 === 0 ? 0 : 680 + (i % 6) * 45;
           const gpuLoad = 42 + (i % 18) * 2;
           const ddrFreq = 3733 + (i % 3) * 266;
@@ -1362,15 +1563,20 @@
           if (cpuTemp < minCpuTemp) minCpuTemp = cpuTemp;
           if (cpuTemp > maxCpuTemp) maxCpuTemp = cpuTemp;
 
-          rows.push([i + 1, +fps.toFixed(1), frameMs, powerW, batTemp, cpuTemp, cpuFreqsJson, gpuFreq, gpuLoad, ddrFreq]);
+          rows.push([
+            i + 1, +fps.toFixed(1), frameMs, rowJank, rowBig,
+            powerW, capPct, batTemp, cpuTemp,
+            cpuTotalUsage, cpuLowUsage, cpuHighUsage,
+            cpuFreqsJson, gpuFreq, gpuLoad, ddrFreq
+          ]);
         }
 
         return {
           session: {
             appName: "Telemetry Session",
             pkg: "com.example.session",
-            versionName: "4.0.2",
-            versionCode: "402",
+            versionName: "4.2.0",
+            versionCode: "420",
             time: Date.now(),
             durationMs: total * 1000,
             device: "Device Telemetry",
@@ -1388,7 +1594,12 @@
             }
           },
           data: {
-            fields: ["idx", "fps", "frame_ms", "power_w", "bat_temp", "cpu_temp", "cpu_frequencies", "gpu_frequency", "gpu_load", "ddr_freq"],
+            fields: [
+              "idx", "fps", "frame_ms", "jank", "big_jank",
+              "power_w", "capacity", "bat_temp", "cpu_temp",
+              "cpu_usage", "cpu_low_usage", "cpu_high_usage",
+              "cpu_frequencies", "gpu_frequency", "gpu_load", "ddr_freq"
+            ],
             rows
           }
         };
@@ -1429,12 +1640,17 @@
         return -1;
       }
 
+      function getRowCell(row, fields, colIdx) {
+        if (colIdx < 0 || !row) return null;
+        if (Array.isArray(row)) return row[colIdx];
+        const fname = fields[colIdx];
+        return fname !== undefined ? row[fname] : null;
+      }
+
       function avgNormalizedColumn(rows, fields, colIdx, normalizer) {
         if (colIdx < 0 || !rows.length) return null;
         const fieldName = String(fields[colIdx] || "");
-        const nums = rows
-          .map((r) => normalizer(Array.isArray(r) ? r[colIdx] : r?.[fieldName], fieldName))
-          .filter((v) => v !== null);
+        const nums = rows.map((r) => normalizer(getRowCell(r, fields, colIdx), fieldName)).filter((v) => v !== null);
         if (!nums.length) return null;
         return nums.reduce((a, b) => a + b, 0) / nums.length;
       }
@@ -1442,9 +1658,7 @@
       function maxNormalizedColumn(rows, fields, colIdx, normalizer) {
         if (colIdx < 0 || !rows.length) return null;
         const fieldName = String(fields[colIdx] || "");
-        const nums = rows
-          .map((r) => normalizer(Array.isArray(r) ? r[colIdx] : r?.[fieldName], fieldName))
-          .filter((v) => v !== null);
+        const nums = rows.map((r) => normalizer(getRowCell(r, fields, colIdx), fieldName)).filter((v) => v !== null);
         if (!nums.length) return null;
         return Math.max(...nums);
       }
@@ -1494,6 +1708,128 @@
         });
       }
 
+      function extractSeries(fields, rows, fpsList) {
+        const frameMsCol = findColIndex(fields, ["frame_ms", "frametime", "frame_time", "ft_ms", "ms"], [/frame.?ms|frametime/i]);
+        const jankCol = findColIndex(fields, ["jank", "jank_count"], [/^jank$|jank.?count/i]);
+        const bigJankCol = findColIndex(fields, ["big_jank", "bigJank", "severe_jank"], [/big.?jank|severe.?jank/i]);
+        const powerCol = findColIndex(fields, ["power_w", "power", "avg_power", "mw", "power_mw", "pwr"], [/power|\bpwr\b|\bmw\b/i]);
+        const capCol = findColIndex(fields, ["capacity", "battery_level", "soc", "cap"], [/capacity|\bsoc\b|batt.?level/i]);
+        const batCol = findColIndex(
+          fields,
+          ["bat_temp", "battery_temp", "bat_temp_max", "battery_temp_max", "battery"],
+          [/bat.*temp|battery.*temp|\bbat\b|\bbattery\b/i]
+        );
+        const cpuTempCol = findColIndex(
+          fields,
+          ["cpu_temp", "cpu_temperature", "temp_cpu", "soc_temp"],
+          [/cpu.*temp|temp.*cpu|soc.*temp/i]
+        );
+        const cpuTotalCol = findColIndex(
+          fields,
+          ["cpu_usage", "cpu", "cpu_total", "total_cpu"],
+          [/cpu.?usage|cpu.?load|^cpu$/i]
+        );
+        const cpuLowCol = findColIndex(fields, ["cpu_low_usage", "cpu_0_5", "little_cpu"], [/cpu.?low|0.?5|little/i]);
+        const cpuHighCol = findColIndex(fields, ["cpu_high_usage", "cpu_6_7", "big_cpu", "prime_cpu"], [/cpu.?high|6.?7|prime|big.?cpu/i]);
+        const cpuFreqCol = findColIndex(fields, ["cpu_frequencies", "cpu_freq"], [/cpu.?freq/i]);
+
+        const frameMs = [];
+        const jank = [];
+        const bigJank = [];
+        const cpuTotal = [];
+        const cpuLow = [];
+        const cpuHigh = [];
+        const cpuFreqMeanMhz = [];
+        const cpuFreqLowMhz = [];
+        const cpuFreqHighMhz = [];
+        const cpuFreqPeakMhz = [];
+        const powerW = [];
+        const capacityPct = [];
+        const cpuTempC = [];
+        const batTempC = [];
+
+        const n = rows.length;
+        for (let i = 0; i < n; i++) {
+          const r = rows[i];
+          const fpsVal = fpsList[i];
+
+          const rawFt = frameMsCol >= 0 ? toNum(getRowCell(r, fields, frameMsCol)) : null;
+          frameMs.push(rawFt !== null ? rawFt : (isNum(fpsVal) && fpsVal > 0 ? 1000 / fpsVal : null));
+
+          const jv = jankCol >= 0 ? toNum(getRowCell(r, fields, jankCol)) : null;
+          jank.push(jv !== null ? jv : 0);
+
+          const bjv = bigJankCol >= 0 ? toNum(getRowCell(r, fields, bigJankCol)) : null;
+          bigJank.push(bjv !== null ? bjv : 0);
+
+          const cTot = cpuTotalCol >= 0 ? toNum(getRowCell(r, fields, cpuTotalCol)) : null;
+          cpuTotal.push(cTot !== null && cTot >= 0 && cTot <= 100 ? cTot : null);
+
+          const cLow = cpuLowCol >= 0 ? toNum(getRowCell(r, fields, cpuLowCol)) : null;
+          cpuLow.push(cLow !== null && cLow >= 0 && cLow <= 100 ? cLow : null);
+
+          const cHigh = cpuHighCol >= 0 ? toNum(getRowCell(r, fields, cpuHighCol)) : null;
+          cpuHigh.push(cHigh !== null && cHigh >= 0 && cHigh <= 100 ? cHigh : null);
+
+          let meanMhz = null, lowMhz = null, highMhz = null, peakMhz = null;
+          if (cpuFreqCol >= 0) {
+            const rawCell = getRowCell(r, fields, cpuFreqCol);
+            let arr = null;
+            if (Array.isArray(rawCell)) arr = rawCell;
+            else if (typeof rawCell === "string") {
+              try { arr = JSON.parse(rawCell); } catch (_) {}
+            }
+            if (Array.isArray(arr) && arr.length) {
+              const mhzList = [];
+              for (let c = 0; c < arr.length; c++) {
+                const fv = toNum(arr[c]);
+                if (fv !== null && fv >= 0) {
+                  mhzList.push(fv > 20000 ? fv / 1000 : fv);
+                }
+              }
+              if (mhzList.length) {
+                let sumM = 0, maxM = -Infinity;
+                for (let k = 0; k < mhzList.length; k++) {
+                  sumM += mhzList[k];
+                  if (mhzList[k] > maxM) maxM = mhzList[k];
+                }
+                meanMhz = sumM / mhzList.length;
+                peakMhz = maxM;
+                const split = Math.max(1, Math.floor(mhzList.length * 0.75));
+                const lowSlice = mhzList.slice(0, split);
+                const highSlice = mhzList.slice(split);
+                lowMhz = lowSlice.reduce((a, b) => a + b, 0) / lowSlice.length;
+                highMhz = highSlice.length ? (highSlice.reduce((a, b) => a + b, 0) / highSlice.length) : peakMhz;
+              }
+            }
+          }
+          cpuFreqMeanMhz.push(meanMhz);
+          cpuFreqLowMhz.push(lowMhz);
+          cpuFreqHighMhz.push(highMhz);
+          cpuFreqPeakMhz.push(peakMhz);
+
+          const pw = powerCol >= 0 ? normalizePower(getRowCell(r, fields, powerCol), fields[powerCol]) : null;
+          powerW.push(pw);
+
+          const cap = capCol >= 0 ? toNum(getRowCell(r, fields, capCol)) : null;
+          capacityPct.push(cap !== null && cap >= 0 && cap <= 100 ? cap : null);
+
+          const ct = cpuTempCol >= 0 ? normalizeTemp(getRowCell(r, fields, cpuTempCol), fields[cpuTempCol]) : null;
+          cpuTempC.push(ct);
+
+          const bt = batCol >= 0 ? normalizeTemp(getRowCell(r, fields, batCol), fields[batCol]) : null;
+          batTempC.push(bt);
+        }
+
+        return {
+          frameMs, jank, bigJank,
+          cpuTotal, cpuLow, cpuHigh,
+          cpuFreqMeanMhz, cpuFreqLowMhz, cpuFreqHighMhz, cpuFreqPeakMhz,
+          powerW, capacityPct, cpuTempC, batTempC,
+          cols: { frameMsCol, powerCol, batCol, cpuTempCol }
+        };
+      }
+
       function render(data) {
         state.rawData = data || {};
         const session = state.rawData.session || {};
@@ -1506,19 +1842,18 @@
         state.rows = rows;
 
         const fpsCol = findColIndex(fields, ["fps", "FPS", "real_fps", "avg_fps"], [/\bfps\b/i]);
-        const frameMsCol = findColIndex(fields, ["frame_ms", "frametime", "frame_time", "ft_ms", "ms"], [/frame.?ms|frametime/i]);
-        const powerCol = findColIndex(fields, ["power_w", "power", "avg_power", "mw", "power_mw", "pwr"], [/power|\bpwr\b|\bmw\b/i]);
-        const batMaxCol = findColIndex(
-          fields,
-          ["bat_temp_max", "battery_temp_max", "max_bat_temp", "max_battery_temp", "bat_temp", "battery_temp", "battery", "temp_bat", "temp_battery"],
-          [/bat.*max|max.*bat|bat.*temp|battery.*temp|\bbat\b|\bbattery\b/i]
-        );
-
-        state.colMap = { fpsCol, frameMsCol, powerCol, batMaxCol };
-
         state.fpsList = fpsCol >= 0
-          ? rows.map((row) => toNum(Array.isArray(row) ? row[fpsCol] : row?.[fields[fpsCol]])).filter((v) => v !== null)
+          ? rows.map((row) => toNum(getRowCell(row, fields, fpsCol))).filter((v) => v !== null)
           : [];
+
+        const extracted = extractSeries(fields, rows, state.fpsList);
+        state.series = extracted;
+        state.colMap = {
+          fpsCol,
+          frameMsCol: extracted.cols.frameMsCol,
+          powerCol: extracted.cols.powerCol,
+          batMaxCol: extracted.cols.batCol
+        };
 
         const fpsAvg = toNum(findRawFromMap(summary, ["fpsAvg", "avgFps", "fps_avg", "avg_fps"]).val) ??
           toNum(findRawFromMap(session, ["fpsAvg", "avgFps", "fps_avg"]).val) ??
@@ -1530,13 +1865,15 @@
         const fpsMax = toNum(findRawFromMap(summary, ["fpsMax", "maxFps", "fps_max", "max_fps"]).val) ??
           (state.fpsList.length ? Math.max(...state.fpsList) : null);
 
-        const jank = toNum(findRawFromMap(summary, ["jank", "jankCount", "jank_count"]).val);
-        const bigJank = toNum(findRawFromMap(summary, ["bigJank", "big_jank", "severeJank", "severe_jank", "bigJankCount"]).val);
+        const jankSumCol = extracted.jank.reduce((a, b) => a + b, 0);
+        const bigJankSumCol = extracted.bigJank.reduce((a, b) => a + b, 0);
+        const jank = toNum(findRawFromMap(summary, ["jank", "jankCount", "jank_count"]).val) ?? (jankSumCol > 0 ? jankSumCol : null);
+        const bigJank = toNum(findRawFromMap(summary, ["bigJank", "big_jank", "severeJank", "severe_jank", "bigJankCount"]).val) ?? (bigJankSumCol > 0 ? bigJankSumCol : null);
 
         const pwrSumHit = findRawFromMap(summary, ["powerAvg", "avgPower", "power_avg", "powerW", "power", "pwr"]);
         let powerAvg = pwrSumHit.val !== null ? normalizePower(pwrSumHit.val, pwrSumHit.key) : null;
-        if (powerAvg === null && powerCol >= 0) {
-          powerAvg = avgNormalizedColumn(rows, fields, powerCol, normalizePower);
+        if (powerAvg === null && extracted.cols.powerCol >= 0) {
+          powerAvg = avgNormalizedColumn(rows, fields, extracted.cols.powerCol, normalizePower);
         }
 
         const batMaxHit = findRawFromMap(summary, [
@@ -1545,17 +1882,24 @@
           "batteryTemp", "batTemp", "battery_temp", "bat_temp"
         ]);
         let batteryTempMax = batMaxHit.val !== null ? normalizeTemp(batMaxHit.val, batMaxHit.key) : null;
-        if (batteryTempMax === null && batMaxCol >= 0) {
-          batteryTempMax = maxNormalizedColumn(rows, fields, batMaxCol, normalizeTemp);
+        if (batteryTempMax === null && extracted.cols.batCol >= 0) {
+          batteryTempMax = maxNormalizedColumn(rows, fields, extracted.cols.batCol, normalizeTemp);
         }
 
         const cpuAvgHit = findRawFromMap(summary, ["cpuTempAvg", "cpu_temp_avg", "avgCpuTemp", "avg_cpu_temp", "cpuAvg"]);
         const cpuMinHit = findRawFromMap(summary, ["cpuTempMin", "cpu_temp_min", "minCpuTemp", "min_cpu_temp", "cpuMin"]);
         const cpuMaxHit = findRawFromMap(summary, ["cpuTempMax", "cpu_temp_max", "maxCpuTemp", "max_cpu_temp", "cpuMax"]);
 
-        const cpuTempAvg = cpuAvgHit.val !== null ? normalizeTemp(cpuAvgHit.val, cpuAvgHit.key) : null;
-        const cpuTempMin = cpuMinHit.val !== null ? normalizeTemp(cpuMinHit.val, cpuMinHit.key) : null;
-        const cpuTempMax = cpuMaxHit.val !== null ? normalizeTemp(cpuMaxHit.val, cpuMaxHit.key) : null;
+        const validCpuTemps = extracted.cpuTempC.filter((v) => v !== null);
+        const cpuTempAvg = cpuAvgHit.val !== null
+          ? normalizeTemp(cpuAvgHit.val, cpuAvgHit.key)
+          : (validCpuTemps.length ? validCpuTemps.reduce((a, b) => a + b, 0) / validCpuTemps.length : null);
+        const cpuTempMin = cpuMinHit.val !== null
+          ? normalizeTemp(cpuMinHit.val, cpuMinHit.key)
+          : (validCpuTemps.length ? Math.min(...validCpuTemps) : null);
+        const cpuTempMax = cpuMaxHit.val !== null
+          ? normalizeTemp(cpuMaxHit.val, cpuMaxHit.key)
+          : (validCpuTemps.length ? Math.max(...validCpuTemps) : null);
 
         const p1Low = percentile(state.fpsList, 1);
         const p5Low = percentile(state.fpsList, 5);
@@ -1622,7 +1966,8 @@
 
         state.activeIdx = null;
         updateInspector(null);
-        drawChart(null);
+        updateGraphFooters();
+        scheduleDrawAll();
       }
 
       function blockCard(label, tag, valStr, unitStr, tone, noteStr) {
@@ -1658,62 +2003,14 @@
         const m = state.metrics;
 
         const fpsCards = [
-          blockCard(
-            "Average FPS", "AVG",
-            isNum(m.fpsAvg) ? m.fpsAvg.toFixed(1) : "--",
-            isNum(m.fpsAvg) ? "FPS" : "",
-            "var(--blue)",
-            isNum(m.fpsAvg) ? `${(1000 / Math.max(m.fpsAvg, 0.1)).toFixed(2)} ms mean` : "No average"
-          ),
-          blockCard(
-            "Minimum FPS", "MIN",
-            isNum(m.fpsMin) ? m.fpsMin.toFixed(1) : "--",
-            isNum(m.fpsMin) ? "FPS" : "",
-            "var(--rose)",
-            isNum(m.fpsMin) ? `${(1000 / Math.max(m.fpsMin, 0.1)).toFixed(2)} ms peak` : "No minimum"
-          ),
-          blockCard(
-            "Maximum FPS", "MAX",
-            isNum(m.fpsMax) ? m.fpsMax.toFixed(1) : "--",
-            isNum(m.fpsMax) ? "FPS" : "",
-            "var(--teal)",
-            isNum(m.fpsMax) && isNum(m.fpsMin) ? `${(m.fpsMax - m.fpsMin).toFixed(1)} FPS swing` : "No maximum"
-          ),
-          blockCard(
-            "1% Low FPS", "P1",
-            isNum(m.p1Low) ? m.p1Low.toFixed(1) : "--",
-            isNum(m.p1Low) ? "FPS" : "",
-            "var(--amber)",
-            isNum(m.p1Low) ? `${(1000 / Math.max(m.p1Low, 0.1)).toFixed(1)} ms bottom 1%` : "Needs samples"
-          ),
-          blockCard(
-            "5% Low FPS", "P5",
-            isNum(m.p5Low) ? m.p5Low.toFixed(1) : "--",
-            isNum(m.p5Low) ? "FPS" : "",
-            "var(--cyan)",
-            isNum(m.p5Low) ? `${(1000 / Math.max(m.p5Low, 0.1)).toFixed(1)} ms bottom 5%` : "Needs samples"
-          ),
-          blockCard(
-            "FPS Std Dev", "σ",
-            isNum(m.stdDev) ? `±${m.stdDev.toFixed(2)}` : "--",
-            isNum(m.stdDev) ? "FPS" : "",
-            "var(--violet)",
-            isNum(m.stdDev) ? (m.stdDev < 4 ? "Tightly locked" : m.stdDev < 10 ? "Moderate jitter" : "High jitter") : "Needs samples"
-          ),
-          blockCard(
-            "Smoothness", "IDX",
-            isNum(m.smoothness) ? m.smoothness.toFixed(0) : "--",
-            isNum(m.smoothness) ? "/100" : "",
-            "var(--teal)",
-            `Target ref: ${state.targetFps} FPS`
-          ),
-          blockCard(
-            "Frame Budget", "PACE",
-            (1000 / Math.max(state.targetFps, 1)).toFixed(2),
-            "ms",
-            "var(--blue)",
-            `At ${state.targetFps} FPS target`
-          )
+          blockCard("Average FPS", "AVG", isNum(m.fpsAvg) ? m.fpsAvg.toFixed(1) : "--", isNum(m.fpsAvg) ? "FPS" : "", "var(--blue)", isNum(m.fpsAvg) ? `${(1000 / Math.max(m.fpsAvg, 0.1)).toFixed(2)} ms mean` : "No average"),
+          blockCard("Minimum FPS", "MIN", isNum(m.fpsMin) ? m.fpsMin.toFixed(1) : "--", isNum(m.fpsMin) ? "FPS" : "", "var(--rose)", isNum(m.fpsMin) ? `${(1000 / Math.max(m.fpsMin, 0.1)).toFixed(2)} ms peak` : "No minimum"),
+          blockCard("Maximum FPS", "MAX", isNum(m.fpsMax) ? m.fpsMax.toFixed(1) : "--", isNum(m.fpsMax) ? "FPS" : "", "var(--teal)", isNum(m.fpsMax) && isNum(m.fpsMin) ? `${(m.fpsMax - m.fpsMin).toFixed(1)} FPS swing` : "No maximum"),
+          blockCard("1% Low FPS", "P1", isNum(m.p1Low) ? m.p1Low.toFixed(1) : "--", isNum(m.p1Low) ? "FPS" : "", "var(--amber)", isNum(m.p1Low) ? `${(1000 / Math.max(m.p1Low, 0.1)).toFixed(1)} ms bottom 1%` : "Needs samples"),
+          blockCard("5% Low FPS", "P5", isNum(m.p5Low) ? m.p5Low.toFixed(1) : "--", isNum(m.p5Low) ? "FPS" : "", "var(--cyan)", isNum(m.p5Low) ? `${(1000 / Math.max(m.p5Low, 0.1)).toFixed(1)} ms bottom 5%` : "Needs samples"),
+          blockCard("FPS Std Dev", "σ", isNum(m.stdDev) ? `±${m.stdDev.toFixed(2)}` : "--", isNum(m.stdDev) ? "FPS" : "", "var(--violet)", isNum(m.stdDev) ? (m.stdDev < 4 ? "Tightly locked" : m.stdDev < 10 ? "Moderate jitter" : "High jitter") : "Needs samples"),
+          blockCard("Smoothness", "IDX", isNum(m.smoothness) ? m.smoothness.toFixed(0) : "--", isNum(m.smoothness) ? "/100" : "", "var(--teal)", `Target ref: ${state.targetFps} FPS`),
+          blockCard("Frame Budget", "PACE", (1000 / Math.max(state.targetFps, 1)).toFixed(2), "ms", "var(--blue)", `At ${state.targetFps} FPS target`)
         ];
         $("fpsBlocks").innerHTML = fpsCards.join("");
         $("fpsSummaryNote").textContent = isNum(m.fpsAvg)
@@ -1723,92 +2020,24 @@
         const hasPower = isNum(m.powerAvg) && m.powerAvg > 0;
 
         const stabCards = [
-          blockCard(
-            "Jank", "JANK",
-            isNum(m.jank) ? String(Math.round(m.jank)) : "--",
-            "",
-            "var(--amber)",
-            state.fpsList.length && isNum(m.jank)
-              ? `${((m.jank / state.fpsList.length) * 100).toFixed(1)}% of samples`
-              : "Minor frame drops"
-          ),
-          blockCard(
-            "Big Jank", "BIG",
-            isNum(m.bigJank) ? String(Math.round(m.bigJank)) : "--",
-            "",
-            "var(--rose)",
-            state.fpsList.length && isNum(m.bigJank)
-              ? `${((m.bigJank / state.fpsList.length) * 100).toFixed(1)}% of samples`
-              : "Severe frame drops"
-          ),
-          blockCard(
-            "Avg Power", "PWR",
-            isNum(m.powerAvg) ? m.powerAvg.toFixed(2) : "--",
-            isNum(m.powerAvg) ? "W" : "",
-            "var(--violet)",
-            isNum(m.powerAvg) ? (m.powerAvg === 0 ? "0.00 W rail" : "Average draw") : "Not in payload"
-          ),
-          blockCard(
-            "FPS / Watt", "EFF",
-            hasPower && isNum(m.fpsAvg) ? (m.fpsAvg / m.powerAvg).toFixed(1) : "--",
-            hasPower && isNum(m.fpsAvg) ? "FPS/W" : "",
-            "var(--teal)",
-            hasPower ? "Power efficiency" : "Needs > 0W power"
-          ),
-          blockCard(
-            "Total Samples", "PTS",
-            state.fpsList.length ? String(state.fpsList.length) : (state.rows.length ? String(state.rows.length) : "0"),
-            "pts",
-            "var(--blue)",
-            `${state.fields.length} columns`
-          ),
-          blockCard(
-            "Target Ref", "TGT",
-            String(state.targetFps),
-            "FPS",
-            "var(--cyan)",
-            `${(1000 / Math.max(state.targetFps, 1)).toFixed(2)} ms budget`
-          )
+          blockCard("Jank", "JANK", isNum(m.jank) ? String(Math.round(m.jank)) : "--", "", "var(--amber)", state.fpsList.length && isNum(m.jank) ? `${((m.jank / state.fpsList.length) * 100).toFixed(1)}% of samples` : "Minor frame drops"),
+          blockCard("Big Jank", "BIG", isNum(m.bigJank) ? String(Math.round(m.bigJank)) : "--", "", "var(--rose)", state.fpsList.length && isNum(m.bigJank) ? `${((m.bigJank / state.fpsList.length) * 100).toFixed(1)}% of samples` : "Severe frame drops"),
+          blockCard("Avg Power", "PWR", isNum(m.powerAvg) ? m.powerAvg.toFixed(2) : "--", isNum(m.powerAvg) ? "W" : "", "var(--violet)", isNum(m.powerAvg) ? (m.powerAvg === 0 ? "0.00 W rail" : "Average draw") : "Not in payload"),
+          blockCard("FPS / Watt", "EFF", hasPower && isNum(m.fpsAvg) ? (m.fpsAvg / m.powerAvg).toFixed(1) : "--", hasPower && isNum(m.fpsAvg) ? "FPS/W" : "", "var(--teal)", hasPower ? "Power efficiency" : "Needs > 0W power"),
+          blockCard("Total Samples", "PTS", state.fpsList.length ? String(state.fpsList.length) : (state.rows.length ? String(state.rows.length) : "0"), "pts", "var(--blue)", `${state.fields.length} columns`),
+          blockCard("Target Ref", "TGT", String(state.targetFps), "FPS", "var(--cyan)", `${(1000 / Math.max(state.targetFps, 1)).toFixed(2)} ms budget`)
         ];
         $("stabilityBlocks").innerHTML = stabCards.join("");
         $("stabilityNote").textContent = `Jank: ${isNum(m.jank) ? Math.round(m.jank) : "--"} · BigJank: ${isNum(m.bigJank) ? Math.round(m.bigJank) : "--"}`;
 
         const batMaxVal = m.batteryTempMax;
-        const batMaxNote = !isNum(batMaxVal)
-          ? "Not in payload"
-          : (batMaxVal >= 43 ? "Warm peak" : batMaxVal >= 39 ? "Moderate peak" : "Cool peak");
+        const batMaxNote = !isNum(batMaxVal) ? "Not in payload" : (batMaxVal >= 43 ? "Warm peak" : batMaxVal >= 39 ? "Moderate peak" : "Cool peak");
 
         const tempCards = [
-          blockCard(
-            "CPU Average Temp", "CPU AVG",
-            isNum(m.cpuTempAvg) ? m.cpuTempAvg.toFixed(1) : "--",
-            isNum(m.cpuTempAvg) ? "°C" : "",
-            cpuTempTone(m.cpuTempAvg),
-            isNum(m.cpuTempAvg) ? "summary.cpuTempAvg" : "Not in summary"
-          ),
-          blockCard(
-            "CPU Min Temp", "CPU MIN",
-            isNum(m.cpuTempMin) ? m.cpuTempMin.toFixed(1) : "--",
-            isNum(m.cpuTempMin) ? "°C" : "",
-            cpuTempTone(m.cpuTempMin),
-            isNum(m.cpuTempMin) ? "summary.cpuTempMin" : "Not in summary"
-          ),
-          blockCard(
-            "CPU Max Temp", "CPU MAX",
-            isNum(m.cpuTempMax) ? m.cpuTempMax.toFixed(1) : "--",
-            isNum(m.cpuTempMax) ? "°C" : "",
-            cpuTempTone(m.cpuTempMax),
-            isNum(m.cpuTempMax) && isNum(m.cpuTempMin)
-              ? `${(m.cpuTempMax - m.cpuTempMin).toFixed(1)}°C delta`
-              : (isNum(m.cpuTempMax) ? "summary.cpuTempMax" : "Not in summary")
-          ),
-          blockCard(
-            "Battery Max Temp", "BAT MAX",
-            isNum(batMaxVal) ? batMaxVal.toFixed(1) : "--",
-            isNum(batMaxVal) ? "°C" : "",
-            batTempTone(batMaxVal),
-            batMaxNote
-          )
+          blockCard("CPU Average Temp", "CPU AVG", isNum(m.cpuTempAvg) ? m.cpuTempAvg.toFixed(1) : "--", isNum(m.cpuTempAvg) ? "°C" : "", cpuTempTone(m.cpuTempAvg), isNum(m.cpuTempAvg) ? "summary.cpuTempAvg" : "Not in summary"),
+          blockCard("CPU Min Temp", "CPU MIN", isNum(m.cpuTempMin) ? m.cpuTempMin.toFixed(1) : "--", isNum(m.cpuTempMin) ? "°C" : "", cpuTempTone(m.cpuTempMin), isNum(m.cpuTempMin) ? "summary.cpuTempMin" : "Not in summary"),
+          blockCard("CPU Max Temp", "CPU MAX", isNum(m.cpuTempMax) ? m.cpuTempMax.toFixed(1) : "--", isNum(m.cpuTempMax) ? "°C" : "", cpuTempTone(m.cpuTempMax), isNum(m.cpuTempMax) && isNum(m.cpuTempMin) ? `${(m.cpuTempMax - m.cpuTempMin).toFixed(1)}°C delta` : (isNum(m.cpuTempMax) ? "summary.cpuTempMax" : "Not in summary")),
+          blockCard("Battery Max Temp", "BAT MAX", isNum(batMaxVal) ? batMaxVal.toFixed(1) : "--", isNum(batMaxVal) ? "°C" : "", batTempTone(batMaxVal), batMaxNote)
         ];
         $("tempBlocks").innerHTML = tempCards.join("");
         $("tempSummaryNote").textContent = [
@@ -1817,6 +2046,56 @@
           isNum(m.cpuTempMax) ? `CPU MAX ${m.cpuTempMax.toFixed(1)}°C` : null,
           isNum(batMaxVal) ? `BAT MAX ${batMaxVal.toFixed(1)}°C` : null
         ].filter(Boolean).join(" · ") || "No temperature data";
+      }
+
+      function updateGraphFooters() {
+        const m = state.metrics;
+        const s = state.series;
+
+        // 1. FPS & Temp
+        $("fpsGraphBadge").textContent = isNum(m.fpsAvg) ? `${m.fpsAvg.toFixed(1)} FPS AVG` : "--";
+        $("fpsGraphFootLeft").textContent = `AVG: ${isNum(m.fpsAvg) ? m.fpsAvg.toFixed(1) : "--"} · MIN: ${isNum(m.fpsMin) ? m.fpsMin.toFixed(1) : "--"} · MAX: ${isNum(m.fpsMax) ? m.fpsMax.toFixed(1) : "--"}`;
+        $("fpsGraphFootRight").textContent = `BAT MAX: ${isNum(m.batteryTempMax) ? m.batteryTempMax.toFixed(1) + "°C" : "--"}`;
+
+        // 2. Jank
+        const jSum = isNum(m.jank) ? Math.round(m.jank) : 0;
+        const bjSum = isNum(m.bigJank) ? Math.round(m.bigJank) : 0;
+        $("jankGraphBadge").textContent = `${jSum} JANK · ${bjSum} BIG`;
+        $("jankGraphFootLeft").textContent = `JANK: ${jSum} · BIG JANK: ${bjSum}`;
+        $("jankGraphFootRight").textContent = state.fpsList.length ? `Rate: ${(((jSum + bjSum) / state.fpsList.length) * 100).toFixed(1)}%` : "Rate: --";
+
+        // 3. Frame Time
+        const ftValid = s.frameMs.filter((v) => isNum(v));
+        const ftStats = getStats(ftValid);
+        const ftP99 = percentile(ftValid, 99);
+        $("ftGraphBadge").textContent = ftStats.avg !== null ? `${ftStats.avg.toFixed(2)} ms AVG` : "--";
+        $("ftGraphFootLeft").textContent = `MAX: ${ftStats.max !== null ? ftStats.max.toFixed(2) + "ms" : "--"} · AVG: ${ftStats.avg !== null ? ftStats.avg.toFixed(2) + "ms" : "--"}`;
+        $("ftGraphFootRight").textContent = `P99: ${isNum(ftP99) ? ftP99.toFixed(2) + "ms" : "--"}`;
+
+        // 4. CPU Usage
+        const cpuUStats = getStats(s.cpuTotal.filter((v) => isNum(v)));
+        $("cpuUsageBadge").textContent = cpuUStats.avg !== null ? `${cpuUStats.avg.toFixed(0)}% AVG` : "--";
+        $("cpuUsageFootLeft").textContent = `AVG: ${cpuUStats.avg !== null ? cpuUStats.avg.toFixed(0) + "%" : "--"} · MAX: ${cpuUStats.max !== null ? cpuUStats.max.toFixed(0) + "%" : "--"}`;
+        $("cpuUsageFootRight").textContent = `MIN: ${cpuUStats.min !== null ? cpuUStats.min.toFixed(0) + "%" : "--"}`;
+
+        // 5. CPU Freq
+        const freqStats = getStats(s.cpuFreqMeanMhz.filter((v) => isNum(v)));
+        const peakStats = getStats(s.cpuFreqPeakMhz.filter((v) => isNum(v)));
+        $("cpuFreqBadge").textContent = freqStats.avg !== null ? `${freqStats.avg.toFixed(0)} MHz AVG` : "--";
+        $("cpuFreqFootLeft").textContent = `AVG: ${freqStats.avg !== null ? freqStats.avg.toFixed(0) + "MHz" : "--"} · MIN: ${freqStats.min !== null ? freqStats.min.toFixed(0) + "MHz" : "--"} · MAX: ${freqStats.max !== null ? freqStats.max.toFixed(0) + "MHz" : "--"}`;
+        $("cpuFreqFootRight").textContent = `PEAK CORE: ${peakStats.max !== null ? peakStats.max.toFixed(0) + "MHz" : "--"}`;
+
+        // 6. Power & Capacity
+        const pwrStats = getStats(s.powerW.filter((v) => isNum(v)));
+        const capLast = [...s.capacityPct].reverse().find((v) => isNum(v));
+        $("powerBadge").textContent = pwrStats.avg !== null ? `${pwrStats.avg.toFixed(2)} W AVG` : "--";
+        $("powerFootLeft").textContent = `MAX: ${pwrStats.max !== null ? pwrStats.max.toFixed(2) + "W" : "--"} · MIN: ${pwrStats.min !== null ? pwrStats.min.toFixed(2) + "W" : "--"} · AVG: ${pwrStats.avg !== null ? pwrStats.avg.toFixed(2) + "W" : "--"}`;
+        $("powerFootRight").textContent = `CAP: ${isNum(capLast) ? capLast.toFixed(0) + "%" : "--"}`;
+
+        // 7. CPU Temp
+        $("cpuTempBadge").textContent = isNum(m.cpuTempAvg) ? `${m.cpuTempAvg.toFixed(1)}°C AVG` : "--";
+        $("cpuTempFootLeft").textContent = `MAX: ${isNum(m.cpuTempMax) ? m.cpuTempMax.toFixed(1) + "°C" : "--"} · MIN: ${isNum(m.cpuTempMin) ? m.cpuTempMin.toFixed(1) + "°C" : "--"} · AVG: ${isNum(m.cpuTempAvg) ? m.cpuTempAvg.toFixed(1) + "°C" : "--"}`;
+        $("cpuTempFootRight").textContent = `BAT MAX: ${isNum(m.batteryTempMax) ? m.batteryTempMax.toFixed(1) + "°C" : "--"}`;
       }
 
       function updateTarget() {
@@ -1854,12 +2133,7 @@
         const minFps = Math.min(...list);
         const maxFps = Math.max(...list);
         const step = 5;
-
-        const palette = [
-          "var(--rose)", "var(--amber)", "var(--cyan)", "var(--blue)",
-          "var(--teal)", "var(--violet)"
-        ];
-
+        const palette = ["var(--rose)", "var(--amber)", "var(--cyan)", "var(--blue)", "var(--teal)", "var(--violet)"];
         const activeBands = [];
         let low = minFps;
         let colorIdx = 0;
@@ -1880,28 +2154,22 @@
               color: palette[colorIdx % palette.length]
             });
           }
-
           low = high;
           colorIdx += 1;
         }
 
-        const total = list.length;
-        $("bucketSummary").textContent = `${fmtStepBound(minFps)}–${fmtStepBound(maxFps)} FPS · +5 step · ${activeBands.length} active · ${total} samples`;
-
-        if (!activeBands.length) {
-          $("bucketList").innerHTML = `<div class="empty-msg">No FPS samples in range.</div>`;
-          return;
-        }
-
-        $("bucketList").innerHTML = activeBands.map((b) => `
-          <div class="bucket-row">
-            <span class="bucket-name">${escapeHtml(b.label)}</span>
-            <div class="bucket-track">
-              <div class="bucket-bar" style="width: ${b.pct.toFixed(1)}%; background: ${b.color};"></div>
-            </div>
-            <span class="bucket-pct">${b.pct.toFixed(1)}% (${b.count})</span>
-          </div>
-        `).join("");
+        $("bucketSummary").textContent = `${fmtStepBound(minFps)}–${fmtStepBound(maxFps)} FPS · +5 step · ${activeBands.length} active · ${list.length} samples`;
+        $("bucketList").innerHTML = activeBands.length
+          ? activeBands.map((b) => `
+              <div class="bucket-row">
+                <span class="bucket-name">${escapeHtml(b.label)}</span>
+                <div class="bucket-track">
+                  <div class="bucket-bar" style="width: ${b.pct.toFixed(1)}%; background: ${b.color};"></div>
+                </div>
+                <span class="bucket-pct">${b.pct.toFixed(1)}% (${b.count})</span>
+              </div>
+            `).join("")
+          : `<div class="empty-msg">No FPS samples in range.</div>`;
       }
 
       function renderExtra(session, summary) {
@@ -1939,17 +2207,14 @@
         }
 
         $("extraCount").textContent = `${entries.length} ${entries.length === 1 ? "field" : "fields"}`;
-        if (!entries.length) {
-          $("extraGrid").innerHTML = `<div class="empty-msg">No additional session or summary fields.</div>`;
-          return;
-        }
-
-        $("extraGrid").innerHTML = entries.map(([k, v]) => `
-          <div class="kv-item">
-            <div class="kv-k">${escapeHtml(k)}</div>
-            <div class="kv-v">${escapeHtml(v)}</div>
-          </div>
-        `).join("");
+        $("extraGrid").innerHTML = entries.length
+          ? entries.map(([k, v]) => `
+              <div class="kv-item">
+                <div class="kv-k">${escapeHtml(k)}</div>
+                <div class="kv-v">${escapeHtml(v)}</div>
+              </div>
+            `).join("")
+          : `<div class="empty-msg">No additional session or summary fields.</div>`;
       }
 
       function renderTable(activeRowIdx) {
@@ -1991,12 +2256,13 @@
         if (colIdx < 0 || idx < 0 || idx >= state.rows.length) return null;
         const row = state.rows[idx];
         const fieldName = String(state.fields[colIdx] || "");
-        return normalizer(Array.isArray(row) ? row[colIdx] : row?.[fieldName], fieldName);
+        return normalizer(getRowCell(row, state.fields, colIdx), fieldName);
       }
 
       function updateInspector(idx) {
         const vals = state.fpsList;
         const m = state.metrics;
+        const s = state.series;
 
         if (!vals.length || idx === null || idx < 0 || idx >= vals.length) {
           $("navPosition").textContent = vals.length ? `Total: ${vals.length} samples · Tap or use buttons` : "No samples";
@@ -2018,25 +2284,21 @@
         }
 
         const fpsVal = vals[idx];
-        const rawFt = getRowVal(idx, state.colMap.frameMsCol, toNum);
-        const ftMs = rawFt !== null ? `${rawFt.toFixed(2)} ms` : (fpsVal > 0 ? `${(1000 / fpsVal).toFixed(2)} ms` : "--");
+        const ftVal = isNum(s.frameMs[idx]) ? `${s.frameMs[idx].toFixed(2)} ms` : "--";
         const diffTarget = fpsVal - state.targetFps;
-        const diffAvg = isNum(m.fpsAvg) ? fpsVal - m.fpsAvg : null;
 
         $("navPosition").textContent = `Sample #${idx + 1} / ${vals.length}`;
 
         const cells = [
           ["FPS", `${fpsVal.toFixed(1)}`],
-          ["FRAME TIME", ftMs],
+          ["FRAME TIME", ftVal],
           ["VS TARGET", `${diffTarget >= 0 ? "+" : ""}${diffTarget.toFixed(1)}`],
-          ["VS AVG", diffAvg !== null ? `${diffAvg >= 0 ? "+" : ""}${diffAvg.toFixed(1)}` : "--"]
+          ["CPU USAGE", isNum(s.cpuTotal[idx]) ? `${s.cpuTotal[idx].toFixed(0)}%` : "--"],
+          ["CPU FREQ", isNum(s.cpuFreqMeanMhz[idx]) ? `${s.cpuFreqMeanMhz[idx].toFixed(0)} MHz` : "--"],
+          ["POWER", isNum(s.powerW[idx]) ? `${s.powerW[idx].toFixed(2)}W` : "--"],
+          ["CPU TEMP", isNum(s.cpuTempC[idx]) ? `${s.cpuTempC[idx].toFixed(1)}°C` : "--"],
+          ["BAT TEMP", isNum(s.batTempC[idx]) ? `${s.batTempC[idx].toFixed(1)}°C` : "--"]
         ];
-
-        const pwrVal = getRowVal(idx, state.colMap.powerCol, normalizePower);
-        if (pwrVal !== null) cells.push(["POWER", `${pwrVal.toFixed(2)}W`]);
-
-        const batVal = getRowVal(idx, state.colMap.batMaxCol, normalizeTemp);
-        if (batVal !== null) cells.push(["BAT TEMP", `${batVal.toFixed(1)}°C`]);
 
         $("inspectorStrip").innerHTML = cells.map(([k, v]) => `
           <div class="insp-cell">
@@ -2046,12 +2308,20 @@
         `).join("");
       }
 
+      function scheduleDrawAll() {
+        if (state.rafId) return;
+        state.rafId = requestAnimationFrame(() => {
+          state.rafId = null;
+          drawAllCharts(state.activeIdx);
+        });
+      }
+
       function selectSample(idx, scrollRow = false) {
         if (!state.fpsList.length) return;
         const clamped = Math.max(0, Math.min(state.fpsList.length - 1, idx));
         state.activeIdx = clamped;
         updateInspector(clamped);
-        drawChart(clamped);
+        scheduleDrawAll();
         renderTable(clamped);
         if (scrollRow) {
           const rowEl = $("tableWrap")?.querySelectorAll("tbody tr")[clamped];
@@ -2059,172 +2329,262 @@
         }
       }
 
-      function drawChart(highlightIdx) {
-        const canvas = $("fpsChart");
-        const dpr = window.devicePixelRatio || 1;
-        const cssW = canvas.clientWidth || 320;
-        const cssH = canvas.clientHeight || 236;
+      function fmtTick(v) {
+        const r1 = Math.round(v * 10) / 10;
+        return Number.isInteger(r1) ? String(r1) : r1.toFixed(1);
+      }
 
-        canvas.width = Math.round(cssW * dpr);
-        canvas.height = Math.round(cssH * dpr);
+      function computeBounds(arrs, forceMin = null, forceMax = null) {
+        let minV = Infinity, maxV = -Infinity;
+        for (const arr of arrs) {
+          if (!arr) continue;
+          for (let i = 0; i < arr.length; i++) {
+            const v = arr[i];
+            if (isNum(v)) {
+              if (v < minV) minV = v;
+              if (v > maxV) maxV = v;
+            }
+          }
+        }
+        if (forceMin !== null && isNum(forceMin) && forceMin < minV) minV = forceMin;
+        if (forceMax !== null && isNum(forceMax) && forceMax > maxV) maxV = forceMax;
+        if (!Number.isFinite(minV) || !Number.isFinite(maxV)) return { min: 0, max: 1, ok: false };
+        if (maxV <= minV) maxV = minV + 1;
+        return { min: minV, max: maxV, ok: true };
+      }
+
+      function drawLineSeries(ctx, arr, xAt, yAt, color, width = 2, fillAlphaHex = "") {
+        let started = false;
+        let firstX = 0, lastX = 0;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let i = 0; i < arr.length; i++) {
+          const v = arr[i];
+          if (!isNum(v)) {
+            started = false;
+            continue;
+          }
+          const x = xAt(i);
+          const y = yAt(v);
+          if (!started) {
+            ctx.moveTo(x, y);
+            firstX = x;
+            started = true;
+          } else {
+            ctx.lineTo(x, y);
+          }
+          lastX = x;
+        }
+        ctx.stroke();
+
+        if (fillAlphaHex && arr.length > 1) {
+          const baseY = ctx.canvas._plotBottom;
+          const grad = ctx.createLinearGradient(0, ctx.canvas._plotTop, 0, baseY);
+          grad.addColorStop(0, color + fillAlphaHex);
+          grad.addColorStop(1, color + "02");
+          ctx.beginPath();
+          let any = false;
+          for (let i = 0; i < arr.length; i++) {
+            const v = arr[i];
+            if (!isNum(v)) continue;
+            const x = xAt(i), y = yAt(v);
+            if (!any) { ctx.moveTo(x, y); any = true; }
+            else ctx.lineTo(x, y);
+          }
+          if (any) {
+            ctx.lineTo(lastX, baseY);
+            ctx.lineTo(firstX, baseY);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawBarSeries(ctx, arr, xAt, yAt, plotH, baseY, color) {
+        const n = arr.length;
+        if (!n) return;
+        const barW = Math.max(2, Math.min(8, (ctx.canvas._plotW / n) * 0.75));
+        ctx.save();
+        ctx.fillStyle = color;
+        for (let i = 0; i < n; i++) {
+          const v = arr[i];
+          if (!isNum(v) || v <= 0) continue;
+          const x = xAt(i) - barW / 2;
+          const y = yAt(v);
+          const h = Math.max(2, baseY - y);
+          ctx.fillRect(x, y, barW, h);
+        }
+        ctx.restore();
+      }
+
+      function renderSingleGraph(canvas, kind, highlightIdx) {
+        if (!canvas) return;
+        const tc = state.themeCache;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const cssW = canvas.clientWidth || 300;
+        const cssH = canvas.clientHeight || 150;
+
+        const targetW = Math.round(cssW * dpr);
+        const targetH = Math.round(cssH * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
 
         const ctx = canvas.getContext("2d");
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, cssW, cssH);
 
-        const cBlue = cssVar("--blue") || "#38bdf8";
-        const cTeal = cssVar("--teal") || "#2dd4bf";
-        const cRose = cssVar("--rose") || "#fb7185";
-        const cAmber = cssVar("--amber") || "#fbbf24";
-        const cMuted = cssVar("--muted") || "#94a3b8";
-        const cLine = cssVar("--line") || "rgba(148,163,184,0.16)";
-        const cStrong = cssVar("--glass-strong") || "#ffffff";
-
-        const vals = state.fpsList;
-        if (!vals.length) {
-          ctx.fillStyle = cMuted;
-          ctx.font = `12px ${cssVar("--sans") || "sans-serif"}`;
+        const n = Math.max(state.fpsList.length, state.rows.length);
+        if (!n) {
+          ctx.fillStyle = tc.muted;
+          ctx.font = `11px ${tc.sans}`;
           ctx.textAlign = "center";
-          ctx.fillText("No FPS time series available", cssW / 2, cssH / 2 + 4);
+          ctx.fillText("No telemetry samples", cssW / 2, cssH / 2 + 4);
           return;
         }
 
-        const avgVal = isNum(state.metrics.fpsAvg)
-          ? state.metrics.fpsAvg
-          : vals.reduce((a, b) => a + b, 0) / vals.length;
-        const minVal = isNum(state.metrics.fpsMin) ? state.metrics.fpsMin : Math.min(...vals);
-        const maxVal = isNum(state.metrics.fpsMax) ? state.metrics.fpsMax : Math.max(...vals);
-
-        const padL = 44;
-        const padR = 12;
-        const padT = 16;
-        const padB = 22;
+        const hasRightAxis = kind === "fpsTemp" || kind === "power";
+        const padL = PLOT_PAD_L;
+        const padR = hasRightAxis ? PLOT_PAD_R : 10;
+        const padT = PLOT_PAD_T;
+        const padB = PLOT_PAD_B;
         const plotW = Math.max(cssW - padL - padR, 20);
         const plotH = Math.max(cssH - padT - padB, 20);
 
-        const minY = Math.min(...vals, minVal);
-        let maxY = Math.max(...vals, maxVal);
-        if (maxY <= minY) {
-          maxY = minY + 1;
+        canvas._plotL = padL;
+        canvas._plotW = plotW;
+        canvas._plotTop = padT;
+        canvas._plotBottom = padT + plotH;
+
+        const xAt = (i) => (n > 1 ? padL + (i / (n - 1)) * plotW : padL + plotW / 2);
+
+        // Horizontal grid & left axis
+        let leftBounds = { min: 0, max: 1, ok: false };
+        let rightBounds = { min: 0, max: 100, ok: false };
+
+        if (kind === "fpsTemp") {
+          leftBounds = computeBounds([state.fpsList], isNum(state.metrics.fpsMin) ? state.metrics.fpsMin : null, isNum(state.metrics.fpsMax) ? state.metrics.fpsMax : null);
+          rightBounds = computeBounds([state.series.batTempC, state.series.cpuTempC], 25, 95);
+        } else if (kind === "jank") {
+          leftBounds = computeBounds([state.series.jank, state.series.bigJank], 0, 3);
+        } else if (kind === "frameTime") {
+          leftBounds = computeBounds([state.series.frameMs], 0, null);
+        } else if (kind === "cpuUsage") {
+          leftBounds = computeBounds([state.series.cpuTotal, state.series.cpuLow, state.series.cpuHigh], 0, 100);
+        } else if (kind === "cpuFreq") {
+          leftBounds = computeBounds([state.series.cpuFreqLowMhz, state.series.cpuFreqHighMhz, state.series.cpuFreqMeanMhz], 400, null);
+        } else if (kind === "power") {
+          leftBounds = computeBounds([state.series.powerW], 0, null);
+          rightBounds = computeBounds([state.series.capacityPct], 0, 100);
+        } else if (kind === "cpuTemp") {
+          leftBounds = computeBounds([state.series.cpuTempC, state.series.batTempC], 25, 95);
         }
 
-        function xAt(i) {
-          return vals.length > 1 ? padL + (i / (vals.length - 1)) * plotW : padL + plotW / 2;
-        }
+        const yLeft = (v) => padT + plotH - ((Math.max(leftBounds.min, Math.min(leftBounds.max, v)) - leftBounds.min) / Math.max(leftBounds.max - leftBounds.min, 1e-6)) * plotH;
+        const yRight = (v) => padT + plotH - ((Math.max(rightBounds.min, Math.min(rightBounds.max, v)) - rightBounds.min) / Math.max(rightBounds.max - rightBounds.min, 1e-6)) * plotH;
 
-        function yAt(v) {
-          const clamped = Math.max(minY, Math.min(maxY, v));
-          return padT + plotH - ((clamped - minY) / Math.max(maxY - minY, 1e-6)) * plotH;
-        }
-
-        function fmtAxisTick(v) {
-          const r1 = Math.round(v * 10) / 10;
-          return Number.isInteger(r1) ? String(r1) : r1.toFixed(1);
-        }
-
-        ctx.font = `10px ${cssVar("--mono") || "monospace"}`;
-        ctx.textAlign = "right";
+        ctx.font = `9.5px ${tc.mono}`;
         ctx.textBaseline = "middle";
-        const steps = 4;
-        for (let i = 0; i <= steps; i++) {
-          const v = minY + ((maxY - minY) / steps) * i;
-          const gy = Math.round(yAt(v)) + 0.5;
-          ctx.strokeStyle = cLine;
+        const rowsGrid = 3;
+        for (let r = 0; r <= rowsGrid; r++) {
+          const frac = r / rowsGrid;
+          const lv = leftBounds.min + (leftBounds.max - leftBounds.min) * frac;
+          const gy = Math.round(yLeft(lv)) + 0.5;
+
+          ctx.strokeStyle = tc.line;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(padL, gy);
           ctx.lineTo(padL + plotW, gy);
           ctx.stroke();
 
-          ctx.fillStyle = cMuted;
-          ctx.fillText(fmtAxisTick(v), padL - 7, gy);
+          ctx.fillStyle = tc.muted;
+          ctx.textAlign = "right";
+          ctx.fillText(kind === "jank" ? String(Math.round(lv)) : fmtTick(lv), padL - 5, gy);
+
+          if (hasRightAxis && rightBounds.ok) {
+            const rv = rightBounds.min + (rightBounds.max - rightBounds.min) * frac;
+            ctx.textAlign = "left";
+            ctx.fillStyle = kind === "fpsTemp" ? tc.amber : tc.cyan;
+            ctx.fillText(kind === "fpsTemp" ? `${Math.round(rv)}°` : `${Math.round(rv)}%`, padL + plotW + 5, gy);
+          }
         }
 
-        const vTicks = Math.min(6, Math.max(2, vals.length - 1));
-        for (let t = 1; t < vTicks; t++) {
-          const vx = Math.round(padL + (plotW / vTicks) * t) + 0.5;
-          ctx.strokeStyle = cLine;
-          ctx.lineWidth = 0.75;
-          ctx.beginPath();
-          ctx.moveTo(vx, padT);
-          ctx.lineTo(vx, padT + plotH);
-          ctx.stroke();
-        }
-
+        // Time axis labels
         ctx.textBaseline = "top";
-        ctx.fillStyle = cMuted;
+        ctx.fillStyle = tc.muted;
         ctx.textAlign = "left";
-        ctx.fillText("#1", padL, padT + plotH + 6);
-        if (vals.length > 2) {
+        ctx.fillText("0s", padL, padT + plotH + 4);
+        if (n > 2) {
           ctx.textAlign = "center";
-          ctx.fillText(`#${Math.ceil(vals.length / 2)}`, padL + plotW / 2, padT + plotH + 6);
+          const midSec = Math.round((n / 2));
+          ctx.fillText(`${midSec}s`, padL + plotW / 2, padT + plotH + 4);
         }
         ctx.textAlign = "right";
-        ctx.fillText(`#${vals.length}`, padL + plotW, padT + plotH + 6);
+        ctx.fillText(`${n}s`, padL + plotW, padT + plotH + 4);
 
-        const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-        grad.addColorStop(0, cBlue + "48");
-        grad.addColorStop(0.75, cBlue + "14");
-        grad.addColorStop(1, cBlue + "02");
-
-        ctx.beginPath();
-        vals.forEach((v, i) => {
-          const x = xAt(i);
-          const y = yAt(v);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.lineTo(xAt(vals.length - 1), padT + plotH);
-        ctx.lineTo(xAt(0), padT + plotH);
-        ctx.closePath();
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        function refLine(val, tag, color, dash) {
-          if (!isNum(val)) return;
-          if (val < minY || val > maxY) return;
-          const y = yAt(val);
-          ctx.save();
-          ctx.setLineDash(dash);
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 1.15;
-          ctx.beginPath();
-          ctx.moveTo(padL, y);
-          ctx.lineTo(padL + plotW, y);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.font = `9px ${cssVar("--mono") || "monospace"}`;
-          ctx.textAlign = "right";
-          ctx.textBaseline = "bottom";
-          ctx.fillStyle = color;
-          ctx.fillText(`${tag} ${fmtAxisTick(val)}`, padL + plotW - 2, y - 2);
-          ctx.restore();
+        // Series rendering per graph card
+        if (kind === "fpsTemp") {
+          drawLineSeries(ctx, state.series.batTempC, xAt, yRight, tc.amber, 1.5, "");
+          drawLineSeries(ctx, state.fpsList, xAt, yLeft, tc.blue, 2.1, "38");
+          if (isNum(state.metrics.fpsAvg) && state.metrics.fpsAvg >= leftBounds.min && state.metrics.fpsAvg <= leftBounds.max) {
+            const ay = yLeft(state.metrics.fpsAvg);
+            ctx.save();
+            ctx.setLineDash([4, 3]);
+            ctx.strokeStyle = tc.teal;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padL, ay);
+            ctx.lineTo(padL + plotW, ay);
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else if (kind === "jank") {
+          drawBarSeries(ctx, state.series.jank, xAt, yLeft, plotH, padT + plotH, tc.cyan);
+          drawBarSeries(ctx, state.series.bigJank, xAt, yLeft, plotH, padT + plotH, tc.rose);
+        } else if (kind === "frameTime") {
+          const budgetMs = 1000 / Math.max(state.targetFps, 1);
+          if (budgetMs >= leftBounds.min && budgetMs <= leftBounds.max) {
+            const by = yLeft(budgetMs);
+            ctx.save();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = tc.amber;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(padL, by);
+            ctx.lineTo(padL + plotW, by);
+            ctx.stroke();
+            ctx.restore();
+          }
+          drawLineSeries(ctx, state.series.frameMs, xAt, yLeft, tc.blue, 1.8, "28");
+        } else if (kind === "cpuUsage") {
+          drawLineSeries(ctx, state.series.cpuLow, xAt, yLeft, tc.teal, 1.4, "");
+          drawLineSeries(ctx, state.series.cpuHigh, xAt, yLeft, tc.amber, 1.4, "");
+          drawLineSeries(ctx, state.series.cpuTotal, xAt, yLeft, tc.cyan, 2.0, "24");
+        } else if (kind === "cpuFreq") {
+          drawLineSeries(ctx, state.series.cpuFreqLowMhz, xAt, yLeft, tc.teal, 1.4, "");
+          drawLineSeries(ctx, state.series.cpuFreqHighMhz, xAt, yLeft, tc.amber, 1.4, "");
+          drawLineSeries(ctx, state.series.cpuFreqMeanMhz, xAt, yLeft, tc.blue, 1.9, "20");
+        } else if (kind === "power") {
+          drawLineSeries(ctx, state.series.capacityPct, xAt, yRight, tc.cyan, 1.4, "");
+          drawLineSeries(ctx, state.series.powerW, xAt, yLeft, tc.blue, 2.0, "30");
+        } else if (kind === "cpuTemp") {
+          drawLineSeries(ctx, state.series.batTempC, xAt, yLeft, tc.amber, 1.4, "");
+          drawLineSeries(ctx, state.series.cpuTempC, xAt, yLeft, tc.teal, 2.0, "28");
         }
 
-        refLine(state.targetFps, "TGT", cAmber, [3, 4]);
-        refLine(avgVal, "AVG", cTeal, [5, 3]);
-        refLine(minVal, "MIN", cRose, [2, 4]);
-
-        ctx.strokeStyle = cBlue;
-        ctx.lineWidth = 2.2;
-        ctx.lineJoin = "round";
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        vals.forEach((v, i) => {
-          const x = xAt(i);
-          const y = yAt(v);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-
-        if (isNum(highlightIdx) && highlightIdx >= 0 && highlightIdx < vals.length) {
+        // Synced vertical cursor & pill tag
+        if (isNum(highlightIdx) && highlightIdx >= 0 && highlightIdx < n) {
           const hx = xAt(highlightIdx);
-          const hy = yAt(vals[highlightIdx]);
-          const calloutText = `#${highlightIdx + 1}: ${vals[highlightIdx].toFixed(1)} FPS`;
-
           ctx.save();
-          ctx.strokeStyle = cMuted;
+          ctx.strokeStyle = tc.muted;
           ctx.lineWidth = 1;
           ctx.setLineDash([2, 2]);
           ctx.beginPath();
@@ -2233,54 +2593,102 @@
           ctx.stroke();
           ctx.restore();
 
-          ctx.fillStyle = cBlue;
+          let tagStr = `#${highlightIdx + 1}`;
+          let dotY = padT + 10;
+          let dotColor = tc.blue;
+
+          if (kind === "fpsTemp" && isNum(state.fpsList[highlightIdx])) {
+            const v = state.fpsList[highlightIdx];
+            dotY = yLeft(v);
+            tagStr = `#${highlightIdx + 1}: ${v.toFixed(1)} FPS` + (isNum(state.series.batTempC[highlightIdx]) ? ` · ${state.series.batTempC[highlightIdx].toFixed(1)}°C` : "");
+          } else if (kind === "jank") {
+            const jv = state.series.jank[highlightIdx] || 0;
+            const bjv = state.series.bigJank[highlightIdx] || 0;
+            dotY = yLeft(Math.max(jv, bjv));
+            dotColor = bjv > 0 ? tc.rose : tc.cyan;
+            tagStr = `#${highlightIdx + 1}: J ${jv} / BJ ${bjv}`;
+          } else if (kind === "frameTime" && isNum(state.series.frameMs[highlightIdx])) {
+            const v = state.series.frameMs[highlightIdx];
+            dotY = yLeft(v);
+            tagStr = `#${highlightIdx + 1}: ${v.toFixed(2)} ms`;
+          } else if (kind === "cpuUsage" && isNum(state.series.cpuTotal[highlightIdx])) {
+            const v = state.series.cpuTotal[highlightIdx];
+            dotY = yLeft(v);
+            dotColor = tc.cyan;
+            tagStr = `#${highlightIdx + 1}: ${v.toFixed(0)}%`;
+          } else if (kind === "cpuFreq" && isNum(state.series.cpuFreqMeanMhz[highlightIdx])) {
+            const v = state.series.cpuFreqMeanMhz[highlightIdx];
+            dotY = yLeft(v);
+            tagStr = `#${highlightIdx + 1}: ${v.toFixed(0)} MHz`;
+          } else if (kind === "power" && isNum(state.series.powerW[highlightIdx])) {
+            const v = state.series.powerW[highlightIdx];
+            dotY = yLeft(v);
+            tagStr = `#${highlightIdx + 1}: ${v.toFixed(2)}W` + (isNum(state.series.capacityPct[highlightIdx]) ? ` · ${state.series.capacityPct[highlightIdx].toFixed(0)}%` : "");
+          } else if (kind === "cpuTemp" && isNum(state.series.cpuTempC[highlightIdx])) {
+            const v = state.series.cpuTempC[highlightIdx];
+            dotY = yLeft(v);
+            dotColor = tc.teal;
+            tagStr = `#${highlightIdx + 1}: ${v.toFixed(1)}°C`;
+          }
+
+          ctx.fillStyle = dotColor;
           ctx.beginPath();
-          ctx.arc(hx, hy, 4.8, 0, Math.PI * 2);
+          ctx.arc(hx, dotY, 4, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = cStrong;
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = tc.strong;
+          ctx.lineWidth = 1.6;
           ctx.stroke();
 
-          ctx.font = `700 10px ${cssVar("--mono") || "monospace"}`;
-          const tw = ctx.measureText(calloutText).width + 12;
+          ctx.font = `700 9.5px ${tc.mono}`;
+          const tw = ctx.measureText(tagStr).width + 10;
           const bx = Math.max(padL, Math.min(padL + plotW - tw, hx - tw / 2));
-          const by = Math.max(2, hy - 24);
+          const by = Math.max(2, dotY - 20);
 
-          ctx.fillStyle = cStrong;
-          ctx.strokeStyle = cBlue;
+          ctx.fillStyle = tc.strong;
+          ctx.strokeStyle = dotColor;
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.roundRect(bx, by, tw, 18, 6);
+          ctx.roundRect(bx, by, tw, 16, 5);
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = cBlue;
+          ctx.fillStyle = dotColor;
           ctx.textAlign = "left";
           ctx.textBaseline = "middle";
-          ctx.fillText(calloutText, bx + 6, by + 9.5);
+          ctx.fillText(tagStr, bx + 5, by + 8.5);
         }
       }
 
-      const chartCanvas = $("fpsChart");
-      function onChartPointer(e) {
-        if (!state.fpsList.length) return;
-        const rect = chartCanvas.getBoundingClientRect();
-        const padL = 44;
-        const padR = 12;
-        const plotW = Math.max(rect.width - padL - padR, 1);
-        const relX = Math.max(0, Math.min(plotW, e.clientX - rect.left - padL));
-        const idx = state.fpsList.length > 1
-          ? Math.round((relX / plotW) * (state.fpsList.length - 1))
-          : 0;
+      const graphCanvases = Array.from(document.querySelectorAll("canvas.g-canvas"));
+
+      function drawAllCharts(highlightIdx) {
+        for (const c of graphCanvases) {
+          renderSingleGraph(c, c.dataset.chart, highlightIdx);
+        }
+      }
+
+      function scrubCanvas(canvas, clientX) {
+        const n = Math.max(state.fpsList.length, state.rows.length);
+        if (!n || !canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const padL = canvas._plotL || PLOT_PAD_L;
+        const plotW = canvas._plotW || Math.max(rect.width - padL - 12, 1);
+        const relX = Math.max(0, Math.min(plotW, clientX - rect.left - padL));
+        const idx = n > 1 ? Math.round((relX / plotW) * (n - 1)) : 0;
         selectSample(idx, false);
       }
 
-      chartCanvas.addEventListener("pointerdown", onChartPointer);
-      chartCanvas.addEventListener("pointermove", (e) => {
-        if (e.pointerType === "mouse" || e.buttons > 0) {
-          onChartPointer(e);
-        }
-      });
+      for (const canvas of graphCanvases) {
+        canvas.addEventListener("pointerdown", (e) => {
+          canvas.setPointerCapture?.(e.pointerId);
+          scrubCanvas(canvas, e.clientX);
+        });
+        canvas.addEventListener("pointermove", (e) => {
+          if (e.pointerType === "mouse" || e.buttons > 0 || canvas.hasPointerCapture?.(e.pointerId)) {
+            scrubCanvas(canvas, e.clientX);
+          }
+        });
+      }
 
       $("jumpMinBtn").addEventListener("click", () => {
         if (!state.fpsList.length) return;
@@ -2301,13 +2709,15 @@
       });
 
       $("stepPrevBtn").addEventListener("click", () => {
-        if (!state.fpsList.length) return;
+        const n = Math.max(state.fpsList.length, state.rows.length);
+        if (!n) return;
         const base = isNum(state.activeIdx) ? state.activeIdx : 0;
         selectSample(base - 1, true);
       });
 
       $("stepNextBtn").addEventListener("click", () => {
-        if (!state.fpsList.length) return;
+        const n = Math.max(state.fpsList.length, state.rows.length);
+        if (!n) return;
         const base = isNum(state.activeIdx) ? state.activeIdx : -1;
         selectSample(base + 1, true);
       });
@@ -2315,7 +2725,7 @@
       $("clearInspBtn").addEventListener("click", () => {
         state.activeIdx = null;
         updateInspector(null);
-        drawChart(null);
+        scheduleDrawAll();
         renderTable(null);
       });
 
@@ -2331,7 +2741,7 @@
           updateTarget();
           renderBuckets();
           updateInspector(state.activeIdx);
-          drawChart(state.activeIdx);
+          scheduleDrawAll();
         });
       });
 
@@ -2346,8 +2756,10 @@
       });
 
       window.addEventListener("resize", () => {
-        if (state.rawData) drawChart(state.activeIdx);
+        if (state.rawData) scheduleDrawAll();
       });
+
+      refreshThemeCache();
 
       if (typeof SessionBridge === "undefined") {
         const prefersDark = Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
