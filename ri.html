@@ -570,7 +570,7 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       font-family: var(--mono);
       font-size: 10px;
       color: var(--muted);
@@ -611,7 +611,7 @@
     }
 
     .g-canvas.usage-tall {
-      height: 196px;
+      height: 210px;
     }
 
     .g-canvas.compact {
@@ -998,25 +998,21 @@
           </div>
         </div>
 
-        <!-- 4. CPU Usage (%) - Per-Core Lines + Floating Readout Card -->
+        <!-- 4. CPU Usage (%) - All 8 Cores CPU0-CPU7 + Floating Readout Card -->
         <div class="g-card">
           <div class="g-top">
             <div class="g-title-wrap">
-              <span class="g-title">CPU Usage (%)</span>
+              <span class="g-title">CPU Usage (%) · CPU0–CPU7</span>
               <span class="g-badge" id="cpuUsageBadge">--</span>
             </div>
-            <div class="g-legend">
-              <span class="g-leg-item"><i class="g-dot" style="background: var(--cyan);"></i>CPU0–CPU5</span>
-              <span class="g-leg-item"><i class="g-dot" style="background: var(--amber);"></i>CPU6–CPU7</span>
-              <span class="g-leg-item"><i class="g-dot" style="background: var(--teal);"></i>AVG</span>
-            </div>
+            <div class="g-legend" id="cpuUsageLegend"></div>
           </div>
           <div class="g-canvas-wrap">
             <canvas class="g-canvas usage-tall" id="chartCpuUsage" data-chart="cpuUsage"></canvas>
           </div>
           <div class="g-foot">
             <span id="cpuUsageFootLeft">AVG: -- · MAX: --</span>
-            <span id="cpuUsageFootRight">CPU6/7: --</span>
+            <span id="cpuUsageFootRight">CPU6: -- · CPU7: --</span>
           </div>
         </div>
 
@@ -1124,6 +1120,8 @@
   </div>
 
   <script>
+    const CORE_COUNT = 8;
+
     function getStats(values) {
       if (!values || !values.length) {
         return { avg: null, min: null, max: null };
@@ -1165,7 +1163,6 @@
         return Math.round(c6 / 1000);
       }
 
-      // Fallback if array has fewer than 7 cores: sum top 2 cores
       var sorted = freqsKhz
         .filter(function (x) { return typeof x === "number" && Number.isFinite(x); })
         .sort(function (a, b) { return b - a; });
@@ -1186,19 +1183,23 @@
       var voltIdx    = fields.indexOf("voltage");
 
       return rows.map(function (row, idx) {
-        var coreLoads = null;
+        var coreLoads = new Array(CORE_COUNT).fill(null);
         var cpuUsagePct = null;
+
         if (cpuLoadIdx !== -1 && typeof row[cpuLoadIdx] === "string") {
           try {
             var loads = JSON.parse(row[cpuLoadIdx]);
             if (Array.isArray(loads) && loads.length) {
-              coreLoads = loads.map(function (v) {
-                return (typeof v === "number" && Number.isFinite(v)) ? +v.toFixed(1) : null;
-              });
               var lSum = 0, lCount = 0;
               for (var i = 0; i < loads.length; i++) {
-                if (typeof loads[i] === "number" && Number.isFinite(loads[i])) {
-                  lSum += loads[i];
+                var lv = (typeof loads[i] === "number" && Number.isFinite(loads[i]))
+                  ? +loads[i].toFixed(1)
+                  : null;
+                if (i < CORE_COUNT) {
+                  coreLoads[i] = lv;
+                }
+                if (lv !== null) {
+                  lSum += lv;
                   lCount++;
                 }
               }
@@ -1207,7 +1208,6 @@
           } catch (_) {}
         }
 
-        // Frequency for this second = sum of cpu6 and cpu7 (MHz)
         var cpu67FreqMhz = null;
         if (cpuFreqIdx !== -1 && typeof row[cpuFreqIdx] === "string") {
           try {
@@ -1216,17 +1216,14 @@
           } catch (_) {}
         }
 
-        // Battery percentage
         var batteryPct = (capIdx !== -1 && typeof row[capIdx] === "number")
           ? row[capIdx]
           : null;
 
-        // Battery temperature (°C)
         var batteryTempC = (tempIdx !== -1 && typeof row[tempIdx] === "number")
           ? +row[tempIdx].toFixed(1)
           : null;
 
-        // Power draw wattage (derived from bat_current * voltage; 0 when bat_current is 0)
         var powerWatts = null;
         if (
           currIdx !== -1 && voltIdx !== -1 &&
@@ -1408,6 +1405,30 @@
         themeCache: {}
       };
 
+      function getCorePalette(tc) {
+        return [
+          tc.cyan,    // CPU0
+          "#06b6d4", // CPU1
+          tc.teal,    // CPU2
+          tc.blue,    // CPU3
+          "#14b8a6", // CPU4
+          tc.violet,  // CPU5
+          tc.amber,   // CPU6
+          tc.rose     // CPU7
+        ];
+      }
+
+      function renderCpuUsageLegend() {
+        const leg = $("cpuUsageLegend");
+        if (!leg) return;
+        const pal = getCorePalette(state.themeCache);
+        let html = "";
+        for (let c = 0; c < CORE_COUNT; c++) {
+          html += `<span class="g-leg-item"><i class="g-dot" style="background:${pal[c]};"></i>CPU${c}</span>`;
+        }
+        leg.innerHTML = html;
+      }
+
       function refreshThemeCache() {
         const s = getComputedStyle(document.body);
         state.themeCache = {
@@ -1424,6 +1445,7 @@
           mono: s.getPropertyValue("--mono").trim() || "monospace",
           sans: s.getPropertyValue("--sans").trim() || "sans-serif"
         };
+        renderCpuUsageLegend();
       }
 
       function escapeHtml(value) {
@@ -1630,14 +1652,14 @@
           const cpuTemp = +(44.0 + (i / total) * 6.8 + Math.sin(i * 0.14 + seed) * 1.2).toFixed(1);
 
           const loadsArr = [
-            +(24 + Math.abs(Math.sin(i * 0.17 + seed)) * 38).toFixed(1),
-            +(28 + Math.abs(Math.cos(i * 0.15 + seed)) * 34).toFixed(1),
-            +(22 + Math.abs(Math.sin(i * 0.21 + seed)) * 32).toFixed(1),
-            +(26 + Math.abs(Math.cos(i * 0.19 + seed)) * 30).toFixed(1),
-            +(30 + Math.abs(Math.sin(i * 0.13 + seed)) * 35).toFixed(1),
-            +(32 + Math.abs(Math.cos(i * 0.16 + seed)) * 36).toFixed(1),
-            +(42 + Math.abs(Math.sin(i * 0.11 + seed)) * 34).toFixed(1),
-            +(48 + Math.abs(Math.cos(i * 0.09 + seed)) * 38).toFixed(1)
+            +(25 + Math.abs(Math.sin(i * 0.17 + seed)) * 52).toFixed(1), // CPU0
+            +(20 + Math.abs(Math.cos(i * 0.15 + seed)) * 45).toFixed(1), // CPU1
+            +(18 + Math.abs(Math.sin(i * 0.21 + seed)) * 38).toFixed(1), // CPU2
+            +(22 + Math.abs(Math.cos(i * 0.19 + seed)) * 36).toFixed(1), // CPU3
+            +(26 + Math.abs(Math.sin(i * 0.13 + seed)) * 42).toFixed(1), // CPU4
+            +(28 + Math.abs(Math.cos(i * 0.16 + seed)) * 44).toFixed(1), // CPU5
+            +(42 + Math.abs(Math.sin(i * 0.11 + seed)) * 34).toFixed(1), // CPU6
+            +(48 + Math.abs(Math.cos(i * 0.09 + seed)) * 38).toFixed(1)  // CPU7
           ];
           const cpuLoadsJson = JSON.stringify(loadsArr);
 
@@ -1673,8 +1695,8 @@
           session: {
             appName: "Telemetry Session",
             pkg: "com.example.session",
-            versionName: "4.5.0",
-            versionCode: "450",
+            versionName: "4.6.0",
+            versionCode: "460",
             time: Date.now(),
             durationMs: total * 1000,
             device: "Device Telemetry",
@@ -1815,14 +1837,8 @@
         const batteryPct = [];
         const batteryTempC = [];
 
-        let maxCores = 0;
-        for (let i = 0; i < perSecond.length; i++) {
-          const cl = perSecond[i]?.coreLoads;
-          if (Array.isArray(cl) && cl.length > maxCores) maxCores = cl.length;
-        }
-
         const coreLoadsSeries = [];
-        for (let c = 0; c < maxCores; c++) {
+        for (let c = 0; c < CORE_COUNT; c++) {
           coreLoadsSeries.push([]);
         }
 
@@ -1847,7 +1863,7 @@
           batteryPct.push(isNum(ps.batteryPct) ? ps.batteryPct : null);
           batteryTempC.push(isNum(ps.batteryTempC) ? ps.batteryTempC : null);
 
-          for (let c = 0; c < maxCores; c++) {
+          for (let c = 0; c < CORE_COUNT; c++) {
             const v = Array.isArray(ps.coreLoads) ? ps.coreLoads[c] : null;
             coreLoadsSeries[c].push(isNum(v) ? v : null);
           }
@@ -2097,12 +2113,13 @@
         $("ftGraphFootLeft").textContent = `MAX: ${ftStats.max !== null ? ftStats.max.toFixed(2) + "ms" : "--"} · AVG: ${ftStats.avg !== null ? ftStats.avg.toFixed(2) + "ms" : "--"}`;
         $("ftGraphFootRight").textContent = `P99: ${isNum(ftP99) ? ftP99.toFixed(2) + "ms" : "--"}`;
 
-        // 4. CPU Usage (%)
-        const cpuUStats = getStats(s.cpuUsagePct.filter((v) => isNum(v)));
+        // 4. CPU Usage (%) across CPU0-CPU7
+        const allCoreVals = s.coreLoadsSeries.flat().filter((v) => isNum(v));
+        const allCoreStats = getStats(allCoreVals);
         const c6Stats = getStats((s.coreLoadsSeries[6] || []).filter((v) => isNum(v)));
         const c7Stats = getStats((s.coreLoadsSeries[7] || []).filter((v) => isNum(v)));
-        $("cpuUsageBadge").textContent = cpuUStats.avg !== null ? `${cpuUStats.avg.toFixed(1)}% AVG` : "--";
-        $("cpuUsageFootLeft").textContent = `AVG: ${cpuUStats.avg !== null ? cpuUStats.avg.toFixed(1) + "%" : "--"} · MAX: ${cpuUStats.max !== null ? cpuUStats.max.toFixed(1) + "%" : "--"}`;
+        $("cpuUsageBadge").textContent = allCoreStats.avg !== null ? `CPU0–7 AVG ${allCoreStats.avg.toFixed(1)}%` : "--";
+        $("cpuUsageFootLeft").textContent = `AVG: ${allCoreStats.avg !== null ? allCoreStats.avg.toFixed(1) + "%" : "--"} · MAX: ${allCoreStats.max !== null ? allCoreStats.max.toFixed(1) + "%" : "--"}`;
         $("cpuUsageFootRight").textContent = `CPU6: ${c6Stats.avg !== null ? c6Stats.avg.toFixed(0) + "%" : "--"} · CPU7: ${c7Stats.avg !== null ? c7Stats.avg.toFixed(0) + "%" : "--"}`;
 
         // 5. CPU Frequency (MHz · Sum of CPU6 + CPU7 per second)
@@ -2314,7 +2331,7 @@
           ["FPS", `${fpsVal.toFixed(1)}`],
           ["FRAME TIME", ftVal],
           ["VS TARGET", `${diffTarget >= 0 ? "+" : ""}${diffTarget.toFixed(1)}`],
-          ["CPU USAGE", isNum(s.cpuUsagePct[idx]) ? `${s.cpuUsagePct[idx].toFixed(1)}%` : "--"],
+          ["CPU AVG", isNum(s.cpuUsagePct[idx]) ? `${s.cpuUsagePct[idx].toFixed(1)}%` : "--"],
           ["CPU6+CPU7", isNum(s.cpu67FreqMhz[idx]) ? `${s.cpu67FreqMhz[idx].toFixed(0)} MHz` : "--"],
           ["POWER", isNum(s.powerWatts[idx]) ? `${s.powerWatts[idx].toFixed(2)}W` : "--"],
           ["CAPACITY", isNum(s.batteryPct[idx]) ? `${s.batteryPct[idx].toFixed(0)}%` : "--"],
@@ -2447,27 +2464,15 @@
       function drawCpuUsageCallout(ctx, idx, hx, padL, plotW, padT, plotH, tc) {
         const ps = state.perSecondSeries[idx] || {};
         const coreLoads = Array.isArray(ps.coreLoads) ? ps.coreLoads : [];
+        const pal = getCorePalette(tc);
         const lines = [];
 
-        const corePalette = [
-          tc.cyan, tc.teal, tc.blue, tc.cyan,
-          tc.teal, tc.blue, tc.amber, tc.rose
-        ];
-
-        for (let c = 0; c < coreLoads.length; c++) {
+        for (let c = 0; c < CORE_COUNT; c++) {
           const v = coreLoads[c];
           lines.push({
             label: `CPU${c}`,
             val: isNum(v) ? `${v.toFixed(0)}%` : "--",
-            color: corePalette[c % corePalette.length]
-          });
-        }
-
-        if (!lines.length && isNum(ps.cpuUsagePct)) {
-          lines.push({
-            label: "AVG",
-            val: `${ps.cpuUsagePct.toFixed(1)}%`,
-            color: tc.cyan
+            color: pal[c]
           });
         }
 
@@ -2477,15 +2482,15 @@
           color: tc.muted
         });
 
-        const lineH = 13.5;
-        const boxW = 108;
+        const lineH = 14.5;
+        const boxW = 112;
         const boxH = lines.length * lineH + 10;
         const placeRight = hx + boxW + 10 <= padL + plotW;
         const bx = placeRight ? hx + 8 : Math.max(padL + 2, hx - boxW - 8);
-        const by = Math.min(padT + plotH - boxH - 2, Math.max(padT + 2, padT + 6));
+        const by = Math.min(padT + plotH - boxH - 2, Math.max(padT + 2, padT + 4));
 
         ctx.save();
-        ctx.fillStyle = "rgba(15, 23, 42, 0.90)";
+        ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
         ctx.strokeStyle = "rgba(248, 250, 252, 0.16)";
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -2560,7 +2565,7 @@
         } else if (kind === "frameTime") {
           leftBounds = computeBounds([state.series.frameMs], 0, null);
         } else if (kind === "cpuUsage") {
-          leftBounds = computeBounds([state.series.cpuUsagePct, ...state.series.coreLoadsSeries], 0, 100);
+          leftBounds = computeBounds(state.series.coreLoadsSeries, 0, 100);
         } else if (kind === "cpuFreq") {
           leftBounds = computeBounds([state.series.cpu67FreqMhz], 0, null);
         } else if (kind === "power") {
@@ -2647,18 +2652,11 @@
           drawLineSeries(ctx, state.series.frameMs, xAt, yLeft, tc.blue, 1.8, "28");
         } else if (kind === "cpuUsage") {
           const cores = state.series.coreLoadsSeries;
-          if (cores && cores.length) {
-            const lowColors = [tc.cyan, tc.teal, tc.blue];
-            const highColors = [tc.amber, tc.rose];
-            for (let c = 0; c < cores.length; c++) {
-              const isHigh = c >= Math.max(0, cores.length - 2);
-              const col = isHigh
-                ? highColors[(c - (cores.length - 2)) % highColors.length]
-                : lowColors[c % lowColors.length];
-              drawLineSeries(ctx, cores[c], xAt, yLeft, col, isHigh ? 1.75 : 1.2, "");
-            }
+          const pal = getCorePalette(tc);
+          for (let c = 0; c < CORE_COUNT; c++) {
+            const isPrime = c >= 6;
+            drawLineSeries(ctx, cores[c] || [], xAt, yLeft, pal[c], isPrime ? 1.85 : 1.35, "");
           }
-          drawLineSeries(ctx, state.series.cpuUsagePct, xAt, yLeft, tc.teal, 1.8, "18");
         } else if (kind === "cpuFreq") {
           drawLineSeries(ctx, state.series.cpu67FreqMhz, xAt, yLeft, tc.blue, 2.0, "26");
           const freqAvg = avgValues(state.series.cpu67FreqMhz);
