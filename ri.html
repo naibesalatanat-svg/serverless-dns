@@ -367,9 +367,8 @@
     }
 
     @media (max-width: 520px) {
-      .block-grid-6,
       .block-grid-3 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: 1fr;
       }
     }
 
@@ -438,6 +437,47 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .freq-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--glass-strong);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .freq-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, var(--tone, var(--blue)), transparent 92%);
+      opacity: 0.92;
+    }
+
+    .freq-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .freq-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+    }
+
+    .freq-lines b {
+      color: var(--tone, var(--ink));
+      font-weight: 800;
     }
 
     .target-box {
@@ -819,7 +859,15 @@
           <span>Temperatures</span>
           <span id="tempSummaryNote">--</span>
         </div>
-        <div class="block-grid-3" id="tempBlocks"></div>
+        <div class="block-grid-4" id="tempBlocks"></div>
+      </div>
+
+      <div class="sub-block">
+        <div class="sub-block-title">
+          <span>Frequencies (CPU, GPU &amp; RAM)</span>
+          <span id="freqSummaryNote">--</span>
+        </div>
+        <div class="block-grid-3" id="combined-stats"></div>
       </div>
 
       <div class="target-box">
@@ -899,6 +947,117 @@
   </div>
 
   <script>
+    function getStats(values) {
+      if (!values || !values.length) {
+        return { avg: null, min: null, max: null };
+      }
+      var sum = 0;
+      var min = values[0];
+      var max = values[0];
+
+      for (var i = 0; i < values.length; i++) {
+        var v = values[i];
+        sum += v;
+        if (v < min) min = v;
+        if (v > max) max = v;
+      }
+
+      return {
+        avg: sum / values.length,
+        min: min,
+        max: max
+      };
+    }
+
+    function getCombinedPerfStats(data) {
+      var d = data || {};
+      var fields = (d.data && d.data.fields) || [];
+      var rows = (d.data && d.data.rows) || [];
+
+      var cpuFreqIdx = fields.indexOf("cpu_frequencies");
+      var gpuFreqIdx = fields.indexOf("gpu_frequency");
+      var ddrFreqIdx = fields.indexOf("ddr_freq");
+
+      var cpuRowAvgsGhz = [];
+      var gpuVals = [];
+      var ddrVals = [];
+
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+
+        if (cpuFreqIdx !== -1 && typeof row[cpuFreqIdx] === "string") {
+          try {
+            var freqs = JSON.parse(row[cpuFreqIdx]);
+            if (Array.isArray(freqs) && freqs.length) {
+              var rowSum = 0;
+              var rowCount = 0;
+              for (var c = 0; c < freqs.length; c++) {
+                if (typeof freqs[c] === "number") {
+                  rowSum += freqs[c] / 1e6;
+                  rowCount++;
+                }
+              }
+              if (rowCount > 0) {
+                cpuRowAvgsGhz.push(rowSum / rowCount);
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (gpuFreqIdx !== -1 && typeof row[gpuFreqIdx] === "number") {
+          gpuVals.push(row[gpuFreqIdx]);
+        }
+
+        if (ddrFreqIdx !== -1 && typeof row[ddrFreqIdx] === "number") {
+          ddrVals.push(row[ddrFreqIdx]);
+        }
+      }
+
+      return {
+        cpuGhz: getStats(cpuRowAvgsGhz),
+        gpu: getStats(gpuVals),
+        ramClock: getStats(ddrVals)
+      };
+    }
+
+    function formatStatBlock(title, stats, unit, decimals, tone) {
+      function fmt(v) {
+        return v !== null ? v.toFixed(decimals) + " " + unit : "--";
+      }
+
+      return (
+        '<div class="freq-card" style="--tone:' + tone + ';">' +
+          '<div class="freq-title">' + title + "</div>" +
+          '<div class="freq-lines">' +
+            "<div>Avg: <b>" + fmt(stats.avg) + "</b></div>" +
+            "<div>Min: <b>" + fmt(stats.min) + "</b></div>" +
+            "<div>Max: <b>" + fmt(stats.max) + "</b></div>" +
+          "</div>" +
+        "</div>"
+      );
+    }
+
+    function renderCombinedStats(data) {
+      var el = document.getElementById("combined-stats");
+      if (!el) return;
+
+      var res = getCombinedPerfStats(data);
+
+      el.innerHTML =
+        formatStatBlock("CPU Freq (All Cores)", res.cpuGhz, "GHz", 2, "var(--blue)") +
+        formatStatBlock("GPU Freq", res.gpu, "MHz", 0, "var(--teal)") +
+        formatStatBlock("RAM / DDR Clock", res.ramClock, "MHz", 0, "var(--violet)");
+
+      var noteEl = document.getElementById("freqSummaryNote");
+      if (noteEl) {
+        var parts = [];
+        if (res.cpuGhz.avg !== null) parts.push("CPU " + res.cpuGhz.avg.toFixed(2) + " GHz");
+        if (res.gpu.avg !== null) parts.push("GPU " + res.gpu.avg.toFixed(0) + " MHz");
+        if (res.ramClock.avg !== null) parts.push("RAM " + res.ramClock.avg.toFixed(0) + " MHz");
+        noteEl.textContent = parts.length ? parts.join(" · ") : "No freq columns";
+      }
+    }
+
     (function () {
       const $ = (id) => document.getElementById(id);
 
@@ -1141,6 +1300,13 @@
           const powerW = +(3.8 + Math.sin(i * 0.08 + seed) * 0.4 + (drop < 0 ? 0.25 : 0)).toFixed(2);
           const batTemp = +(35.8 + (i / total) * 3.8 + Math.sin(i * 0.11 + seed) * 0.4).toFixed(1);
           const cpuTemp = +(41.5 + (i / total) * 7.2 + Math.sin(i * 0.14 + seed) * 1.1).toFixed(1);
+          const cpuFreqsJson = JSON.stringify([
+            1600000, 1750000, 1800000, 1950000,
+            2200000 + (i % 5) * 80000, 2350000 + (i % 4) * 90000,
+            2600000 + (i % 3) * 100000, 2900000 + (i % 2) * 120000
+          ]);
+          const gpuFreq = 680 + (i % 6) * 45;
+          const ddrFreq = 3733 + (i % 3) * 266;
 
           sumFps += fps;
           if (fps < minFps) minFps = fps;
@@ -1151,7 +1317,7 @@
           if (cpuTemp < minCpuTemp) minCpuTemp = cpuTemp;
           if (cpuTemp > maxCpuTemp) maxCpuTemp = cpuTemp;
 
-          rows.push([i + 1, +fps.toFixed(1), frameMs, powerW, batTemp, cpuTemp]);
+          rows.push([i + 1, +fps.toFixed(1), frameMs, powerW, batTemp, cpuTemp, cpuFreqsJson, gpuFreq, ddrFreq]);
         }
 
         return {
@@ -1177,7 +1343,7 @@
             }
           },
           data: {
-            fields: ["idx", "fps", "frame_ms", "power_w", "bat_temp", "cpu_temp"],
+            fields: ["idx", "fps", "frame_ms", "power_w", "bat_temp", "cpu_temp", "cpu_frequencies", "gpu_frequency", "ddr_freq"],
             rows
           }
         };
@@ -1403,6 +1569,7 @@
           : `${fields.length} fields`;
 
         renderCoreMetricBlocks();
+        renderCombinedStats(state.rawData);
         updateTarget();
         renderBuckets();
         renderExtra(session, summary);
@@ -1428,10 +1595,17 @@
         `;
       }
 
-      function tempTone(val) {
+      function cpuTempTone(val) {
         if (!isNum(val)) return "var(--muted)";
         if (val >= 75) return "var(--rose)";
         if (val >= 55) return "var(--amber)";
+        return "var(--teal)";
+      }
+
+      function batTempTone(val) {
+        if (!isNum(val)) return "var(--teal)";
+        if (val >= 43) return "var(--rose)";
+        if (val >= 39) return "var(--amber)";
         return "var(--teal)";
       }
 
@@ -1502,13 +1676,6 @@
           : "No FPS data";
 
         const hasPower = isNum(m.powerAvg) && m.powerAvg > 0;
-        const batMaxVal = m.batteryTempMax;
-        const batMaxTone = !isNum(batMaxVal)
-          ? "var(--teal)"
-          : (batMaxVal >= 43 ? "var(--rose)" : batMaxVal >= 39 ? "var(--amber)" : "var(--teal)");
-        const batMaxNote = !isNum(batMaxVal)
-          ? "Not in payload"
-          : (batMaxVal >= 43 ? "Warm peak" : batMaxVal >= 39 ? "Moderate peak" : "Cool peak");
 
         const stabCards = [
           blockCard(
@@ -1544,54 +1711,67 @@
             hasPower ? "Power efficiency" : "Needs > 0W power"
           ),
           blockCard(
-            "Battery Max Temp", "BAT MAX",
-            isNum(batMaxVal) ? batMaxVal.toFixed(1) : "--",
-            isNum(batMaxVal) ? "°C" : "",
-            batMaxTone,
-            batMaxNote
-          ),
-          blockCard(
             "Total Samples", "PTS",
             state.fpsList.length ? String(state.fpsList.length) : (state.rows.length ? String(state.rows.length) : "0"),
             "pts",
             "var(--blue)",
             `${state.fields.length} columns`
+          ),
+          blockCard(
+            "Target Ref", "TGT",
+            String(state.targetFps),
+            "FPS",
+            "var(--cyan)",
+            `${(1000 / Math.max(state.targetFps, 1)).toFixed(2)} ms budget`
           )
         ];
         $("stabilityBlocks").innerHTML = stabCards.join("");
         $("stabilityNote").textContent = `Jank: ${isNum(m.jank) ? Math.round(m.jank) : "--"} · BigJank: ${isNum(m.bigJank) ? Math.round(m.bigJank) : "--"}`;
+
+        const batMaxVal = m.batteryTempMax;
+        const batMaxNote = !isNum(batMaxVal)
+          ? "Not in payload"
+          : (batMaxVal >= 43 ? "Warm peak" : batMaxVal >= 39 ? "Moderate peak" : "Cool peak");
 
         const tempCards = [
           blockCard(
             "CPU Average Temp", "CPU AVG",
             isNum(m.cpuTempAvg) ? m.cpuTempAvg.toFixed(1) : "--",
             isNum(m.cpuTempAvg) ? "°C" : "",
-            tempTone(m.cpuTempAvg),
+            cpuTempTone(m.cpuTempAvg),
             isNum(m.cpuTempAvg) ? "summary.cpuTempAvg" : "Not in summary"
           ),
           blockCard(
             "CPU Min Temp", "CPU MIN",
             isNum(m.cpuTempMin) ? m.cpuTempMin.toFixed(1) : "--",
             isNum(m.cpuTempMin) ? "°C" : "",
-            tempTone(m.cpuTempMin),
+            cpuTempTone(m.cpuTempMin),
             isNum(m.cpuTempMin) ? "summary.cpuTempMin" : "Not in summary"
           ),
           blockCard(
             "CPU Max Temp", "CPU MAX",
             isNum(m.cpuTempMax) ? m.cpuTempMax.toFixed(1) : "--",
             isNum(m.cpuTempMax) ? "°C" : "",
-            tempTone(m.cpuTempMax),
+            cpuTempTone(m.cpuTempMax),
             isNum(m.cpuTempMax) && isNum(m.cpuTempMin)
               ? `${(m.cpuTempMax - m.cpuTempMin).toFixed(1)}°C delta`
               : (isNum(m.cpuTempMax) ? "summary.cpuTempMax" : "Not in summary")
+          ),
+          blockCard(
+            "Battery Max Temp", "BAT MAX",
+            isNum(batMaxVal) ? batMaxVal.toFixed(1) : "--",
+            isNum(batMaxVal) ? "°C" : "",
+            batTempTone(batMaxVal),
+            batMaxNote
           )
         ];
         $("tempBlocks").innerHTML = tempCards.join("");
         $("tempSummaryNote").textContent = [
-          isNum(m.cpuTempMin) ? `MIN ${m.cpuTempMin.toFixed(1)}°C` : null,
-          isNum(m.cpuTempAvg) ? `AVG ${m.cpuTempAvg.toFixed(1)}°C` : null,
-          isNum(m.cpuTempMax) ? `MAX ${m.cpuTempMax.toFixed(1)}°C` : null
-        ].filter(Boolean).join(" · ") || "No CPU temp summary";
+          isNum(m.cpuTempMin) ? `CPU MIN ${m.cpuTempMin.toFixed(1)}°C` : null,
+          isNum(m.cpuTempAvg) ? `CPU AVG ${m.cpuTempAvg.toFixed(1)}°C` : null,
+          isNum(m.cpuTempMax) ? `CPU MAX ${m.cpuTempMax.toFixed(1)}°C` : null,
+          isNum(batMaxVal) ? `BAT MAX ${batMaxVal.toFixed(1)}°C` : null
+        ].filter(Boolean).join(" · ") || "No temperature data";
       }
 
       function updateTarget() {
