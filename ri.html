@@ -339,26 +339,20 @@
       color: var(--muted);
     }
 
-    .block-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-    }
-
     .block-grid-4 {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 9px;
     }
 
-    .block-grid-5 {
+    .block-grid-6 {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 9px;
     }
 
     @media (max-width: 760px) {
-      .block-grid-5 {
+      .block-grid-6 {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
       .block-grid-4 {
@@ -367,11 +361,8 @@
     }
 
     @media (max-width: 520px) {
-      .block-grid-5 {
+      .block-grid-6 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .block-grid-2 {
-        grid-template-columns: 1fr;
       }
     }
 
@@ -622,12 +613,12 @@
     .bucket-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
 
     .bucket-row {
       display: grid;
-      grid-template-columns: 112px 1fr 86px;
+      grid-template-columns: 116px 1fr 94px;
       align-items: center;
       gap: 10px;
       font-family: var(--mono);
@@ -813,15 +804,7 @@
           <span>Stability, Drops &amp; Power</span>
           <span id="stabilityNote">--</span>
         </div>
-        <div class="block-grid-5" id="stabilityBlocks"></div>
-      </div>
-
-      <div class="sub-block">
-        <div class="sub-block-title">
-          <span>Battery Thermal Peak</span>
-          <span id="tempCoverageNote">--</span>
-        </div>
-        <div class="block-grid-2" id="tempBlocks"></div>
+        <div class="block-grid-6" id="stabilityBlocks"></div>
       </div>
 
       <div class="target-box">
@@ -876,7 +859,7 @@
 
     <section class="card">
       <div class="sec-head">
-        <div class="sec-title">FPS Distribution (10-FPS Steps)</div>
+        <div class="sec-title">FPS Distribution (5-FPS Steps)</div>
         <div class="sec-sub" id="bucketSummary">--</div>
       </div>
       <div class="bucket-list" id="bucketList"></div>
@@ -994,7 +977,6 @@
         }
       }
 
-      // Read app icon in standard Scene / SessionBridge / data-URI / base64 / URL formats
       function decodeRawIconValue(raw, pkgName = "") {
         if (!raw || typeof raw !== "string") return null;
         const s = raw.trim();
@@ -1481,6 +1463,14 @@
           : "No FPS data";
 
         const hasPower = isNum(m.powerAvg) && m.powerAvg > 0;
+        const batMaxVal = m.batteryTempMax;
+        const batMaxTone = !isNum(batMaxVal)
+          ? "var(--teal)"
+          : (batMaxVal >= 43 ? "var(--rose)" : batMaxVal >= 39 ? "var(--amber)" : "var(--teal)");
+        const batMaxNote = !isNum(batMaxVal)
+          ? "Not in payload"
+          : (batMaxVal >= 43 ? "Warm peak" : batMaxVal >= 39 ? "Moderate peak" : "Cool peak");
+
         const stabCards = [
           blockCard(
             "Jank", "JANK",
@@ -1515,6 +1505,13 @@
             hasPower ? "Power efficiency" : "Needs > 0W power"
           ),
           blockCard(
+            "Battery Max Temp", "BAT MAX",
+            isNum(batMaxVal) ? batMaxVal.toFixed(1) : "--",
+            isNum(batMaxVal) ? "°C" : "",
+            batMaxTone,
+            batMaxNote
+          ),
+          blockCard(
             "Total Samples", "PTS",
             state.fpsList.length ? String(state.fpsList.length) : (state.rows.length ? String(state.rows.length) : "0"),
             "pts",
@@ -1524,37 +1521,6 @@
         ];
         $("stabilityBlocks").innerHTML = stabCards.join("");
         $("stabilityNote").textContent = `Jank: ${isNum(m.jank) ? Math.round(m.jank) : "--"} · BigJank: ${isNum(m.bigJank) ? Math.round(m.bigJank) : "--"}`;
-
-        const batMaxVal = m.batteryTempMax;
-        const batMaxTone = !isNum(batMaxVal)
-          ? "var(--teal)"
-          : (batMaxVal >= 43 ? "var(--rose)" : batMaxVal >= 39 ? "var(--amber)" : "var(--teal)");
-        const batMaxStatus = !isNum(batMaxVal)
-          ? "Not in payload"
-          : (batMaxVal >= 43 ? "Warm peak" : batMaxVal >= 39 ? "Moderate peak" : "Cool peak");
-
-        $("tempBlocks").innerHTML = [
-          blockCard(
-            "Battery Max Temp",
-            "BAT MAX",
-            isNum(batMaxVal) ? batMaxVal.toFixed(1) : "--",
-            isNum(batMaxVal) ? "°C" : "",
-            batMaxTone,
-            batMaxStatus
-          ),
-          blockCard(
-            "Thermal Status",
-            "THERMAL",
-            isNum(batMaxVal) ? `${batMaxVal.toFixed(1)} °C` : "--",
-            "",
-            "var(--cyan)",
-            isNum(batMaxVal) ? "Peak battery reading" : "No battery max in payload"
-          )
-        ].join("");
-
-        $("tempCoverageNote").textContent = isNum(batMaxVal)
-          ? `Peak ${batMaxVal.toFixed(1)} °C`
-          : "Battery max not reported";
       }
 
       function updateTarget() {
@@ -1576,6 +1542,7 @@
         $("targetDetail").textContent = `≥${cutoff.toFixed(0)} FPS: ${hits}/${state.fpsList.length} (${pct.toFixed(1)}%)`;
       }
 
+      // Every 5 FPS step, dynamically spanning from lowest to highest observed FPS, omitting any 0% band
       function renderBuckets() {
         const list = state.fpsList;
         if (!list.length) {
@@ -1584,47 +1551,57 @@
           return;
         }
 
-        const peakFps = Math.max(...list, state.targetFps, 120);
-        const topBandStart = Math.max(111, (Math.floor((Math.min(peakFps, 160) - 1) / 10) * 10) + 1);
+        const minObserved = Math.max(1, Math.floor((Math.min(...list) - 1) / 5) * 5 + 1);
+        const maxObserved = Math.max(minObserved + 4, Math.ceil(Math.max(...list) / 5) * 5);
         const palette = [
-          "var(--rose)", "var(--rose)", "var(--amber)", "var(--amber)", "var(--amber)",
-          "var(--cyan)", "var(--cyan)", "var(--blue)", "var(--blue)", "var(--teal)",
-          "var(--teal)", "var(--violet)", "var(--teal)", "var(--blue)", "var(--cyan)",
-          "var(--teal)"
+          "var(--rose)", "var(--amber)", "var(--cyan)", "var(--blue)",
+          "var(--teal)", "var(--violet)"
         ];
 
-        const bands = [];
-        for (let low = 1, idx = 0; low <= topBandStart; low += 10, idx++) {
-          const high = low + 9;
-          bands.push({
-            label: `${low}–${high} FPS`,
-            test: (v) => v >= low && v <= high,
-            color: palette[idx % palette.length]
+        const activeBands = [];
+        let colorIdx = 0;
+        for (let low = minObserved; low <= maxObserved; low += 5) {
+          const high = low + 4;
+          const count = list.filter((v) => v >= low && v <= high).length;
+          if (count > 0) {
+            activeBands.push({
+              label: `${low}–${high} FPS`,
+              count,
+              pct: (count / list.length) * 100,
+              color: palette[colorIdx % palette.length]
+            });
+          }
+          colorIdx += 1;
+        }
+
+        // Also capture any samples above maxObserved if ever present
+        const aboveCount = list.filter((v) => v > maxObserved).length;
+        if (aboveCount > 0) {
+          activeBands.push({
+            label: `${maxObserved + 1}+ FPS`,
+            count: aboveCount,
+            pct: (aboveCount / list.length) * 100,
+            color: "var(--violet)"
           });
         }
-        const overFloor = topBandStart + 10;
-        bands.push({
-          label: `${overFloor}+ FPS`,
-          test: (v) => v >= overFloor,
-          color: "var(--violet)"
-        });
 
         const total = list.length;
-        $("bucketSummary").textContent = `10-FPS steps · ${total} total samples`;
+        $("bucketSummary").textContent = `5-FPS steps · ${activeBands.length} active bands · ${total} samples`;
 
-        $("bucketList").innerHTML = bands.map((b) => {
-          const count = list.filter(b.test).length;
-          const pct = (count / total) * 100;
-          return `
-            <div class="bucket-row">
-              <span class="bucket-name">${escapeHtml(b.label)}</span>
-              <div class="bucket-track">
-                <div class="bucket-bar" style="width: ${pct.toFixed(1)}%; background: ${b.color};"></div>
-              </div>
-              <span class="bucket-pct">${pct.toFixed(1)}% (${count})</span>
+        if (!activeBands.length) {
+          $("bucketList").innerHTML = `<div class="empty-msg">No positive FPS samples in range.</div>`;
+          return;
+        }
+
+        $("bucketList").innerHTML = activeBands.map((b) => `
+          <div class="bucket-row">
+            <span class="bucket-name">${escapeHtml(b.label)}</span>
+            <div class="bucket-track">
+              <div class="bucket-bar" style="width: ${b.pct.toFixed(1)}%; background: ${b.color};"></div>
             </div>
-          `;
-        }).join("");
+            <span class="bucket-pct">${b.pct.toFixed(1)}% (${b.count})</span>
+          </div>
+        `).join("");
       }
 
       function renderExtra(session, summary) {
