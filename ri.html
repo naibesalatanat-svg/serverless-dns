@@ -1114,13 +1114,13 @@
           const jitter = Math.cos((i + seed * 3) * 0.38) * 1.3;
           let drop = 0;
           if ((i + seed) % 37 === 0) {
-            drop = -17;
+            drop = -5.9;
             bigJank += 1;
           } else if ((i + seed) % 19 === 0) {
-            drop = -7;
+            drop = -2.4;
             jank += 1;
           }
-          const fps = Math.max(30, Math.min(125, 119.3 + wave + jitter + drop));
+          const fps = Math.max(113.4, Math.min(121.8, 118.4 + wave + jitter + drop));
           const frameMs = +(1000 / fps).toFixed(2);
           const powerW = +(3.8 + Math.sin(i * 0.08 + seed) * 0.4 + (drop < 0 ? 0.25 : 0)).toFixed(2);
           const batTemp = +(35.8 + (i / total) * 3.8 + Math.sin(i * 0.11 + seed) * 0.4).toFixed(1);
@@ -1542,7 +1542,6 @@
         $("targetDetail").textContent = `≥${cutoff.toFixed(0)} FPS: ${hits}/${state.fpsList.length} (${pct.toFixed(1)}%)`;
       }
 
-      // Every 5 FPS step, dynamically spanning from lowest to highest observed FPS, omitting any 0% band
       function renderBuckets() {
         const list = state.fpsList;
         if (!list.length) {
@@ -1574,7 +1573,6 @@
           colorIdx += 1;
         }
 
-        // Also capture any samples above maxObserved if ever present
         const aboveCount = list.filter((v) => v > maxObserved).length;
         if (aboveCount > 0) {
           activeBands.push({
@@ -1788,17 +1786,21 @@
           ? state.metrics.fpsAvg
           : vals.reduce((a, b) => a + b, 0) / vals.length;
         const minVal = isNum(state.metrics.fpsMin) ? state.metrics.fpsMin : Math.min(...vals);
+        const maxVal = isNum(state.metrics.fpsMax) ? state.metrics.fpsMax : Math.max(...vals);
 
-        const padL = 38;
+        const padL = 44;
         const padR = 12;
         const padT = 16;
         const padB = 22;
         const plotW = Math.max(cssW - padL - padR, 20);
         const plotH = Math.max(cssH - padT - padB, 20);
 
-        const maxRaw = Math.max(...vals, state.targetFps, avgVal, 30);
-        const maxY = Math.ceil(maxRaw / 10) * 10;
-        const minY = 0;
+        // Start Y-axis at the lowest FPS and end at the highest FPS
+        const minY = Math.min(...vals, minVal);
+        let maxY = Math.max(...vals, maxVal);
+        if (maxY <= minY) {
+          maxY = minY + 1;
+        }
 
         function xAt(i) {
           return vals.length > 1 ? padL + (i / (vals.length - 1)) * plotW : padL + plotW / 2;
@@ -1806,7 +1808,12 @@
 
         function yAt(v) {
           const clamped = Math.max(minY, Math.min(maxY, v));
-          return padT + plotH - ((clamped - minY) / Math.max(maxY - minY, 1)) * plotH;
+          return padT + plotH - ((clamped - minY) / Math.max(maxY - minY, 1e-6)) * plotH;
+        }
+
+        function fmtAxisTick(v) {
+          const r1 = Math.round(v * 10) / 10;
+          return Number.isInteger(r1) ? String(r1) : r1.toFixed(1);
         }
 
         ctx.font = `10px ${cssVar("--mono") || "monospace"}`;
@@ -1824,7 +1831,7 @@
           ctx.stroke();
 
           ctx.fillStyle = cMuted;
-          ctx.fillText(String(Math.round(v)), padL - 7, gy);
+          ctx.fillText(fmtAxisTick(v), padL - 7, gy);
         }
 
         const vTicks = Math.min(6, Math.max(2, vals.length - 1));
@@ -1869,8 +1876,8 @@
 
         function refLine(val, tag, color, dash) {
           if (!isNum(val)) return;
+          if (val < minY || val > maxY) return;
           const y = yAt(val);
-          if (y < padT || y > padT + plotH) return;
           ctx.save();
           ctx.setLineDash(dash);
           ctx.strokeStyle = color;
@@ -1884,7 +1891,7 @@
           ctx.textAlign = "right";
           ctx.textBaseline = "bottom";
           ctx.fillStyle = color;
-          ctx.fillText(`${tag} ${val.toFixed(0)}`, padL + plotW - 2, y - 2);
+          ctx.fillText(`${tag} ${fmtAxisTick(val)}`, padL + plotW - 2, y - 2);
           ctx.restore();
         }
 
@@ -1952,7 +1959,7 @@
       function onChartPointer(e) {
         if (!state.fpsList.length) return;
         const rect = chartCanvas.getBoundingClientRect();
-        const padL = 38;
+        const padL = 44;
         const padR = 12;
         const plotW = Math.max(rect.width - padL - padR, 1);
         const relX = Math.max(0, Math.min(plotW, e.clientX - rect.left - padL));
