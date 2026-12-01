@@ -519,7 +519,6 @@
       color: var(--muted);
     }
 
-    /* Multi-Graph Stack (Reference-Inspired, High Clarity & Optimized) */
     .telemetry-stack {
       display: flex;
       flex-direction: column;
@@ -625,11 +624,6 @@
       font-family: var(--mono);
       font-size: 10.5px;
       color: var(--muted);
-    }
-
-    .g-foot strong {
-      color: var(--ink-2);
-      font-weight: 700;
     }
 
     .nav-bar {
@@ -936,16 +930,16 @@
       </div>
 
       <div class="telemetry-stack">
-        <!-- 1. FPS & Temperature -->
+        <!-- 1. FPS & Battery Temp -->
         <div class="g-card">
           <div class="g-top">
             <div class="g-title-wrap">
-              <span class="g-title">FPS &amp; Temperature</span>
+              <span class="g-title">FPS &amp; Battery Temp</span>
               <span class="g-badge" id="fpsGraphBadge">--</span>
             </div>
             <div class="g-legend">
               <span class="g-leg-item"><i class="g-dot" style="background: var(--blue);"></i>FPS</span>
-              <span class="g-leg-item"><i class="g-dot" style="background: var(--amber);"></i>TEMP (°C)</span>
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--amber);"></i>BAT °C</span>
               <span class="g-leg-item"><i class="g-dot" style="background: var(--teal);"></i>AVG</span>
             </div>
           </div>
@@ -954,7 +948,7 @@
           </div>
           <div class="g-foot">
             <span id="fpsGraphFootLeft">AVG: -- · MIN: -- · MAX: --</span>
-            <span id="fpsGraphFootRight">TEMP MAX: --</span>
+            <span id="fpsGraphFootRight">BAT TEMP: --</span>
           </div>
         </div>
 
@@ -974,8 +968,8 @@
             <canvas class="g-canvas compact" id="chartJank" data-chart="jank"></canvas>
           </div>
           <div class="g-foot">
-            <span id="jankGraphFootLeft">Total Jank: -- · Big Jank: --</span>
-            <span id="jankGraphFootRight">Drop Rate: --</span>
+            <span id="jankGraphFootLeft">JANK: -- · BIG JANK: --</span>
+            <span id="jankGraphFootRight">Rate: --</span>
           </div>
         </div>
 
@@ -1008,9 +1002,7 @@
               <span class="g-badge" id="cpuUsageBadge">--</span>
             </div>
             <div class="g-legend">
-              <span class="g-leg-item"><i class="g-dot" style="background: var(--cyan);"></i>Total</span>
-              <span class="g-leg-item"><i class="g-dot" style="background: var(--teal);"></i>Little / Mid</span>
-              <span class="g-leg-item"><i class="g-dot" style="background: var(--amber);"></i>Prime / High</span>
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--cyan);"></i>Core Avg %</span>
             </div>
           </div>
           <div class="g-canvas-wrap">
@@ -1018,21 +1010,19 @@
           </div>
           <div class="g-foot">
             <span id="cpuUsageFootLeft">AVG: -- · MAX: --</span>
-            <span id="cpuUsageFootRight">Cores: --</span>
+            <span id="cpuUsageFootRight">MIN: --</span>
           </div>
         </div>
 
-        <!-- 5. CPU Frequency (MHz) -->
+        <!-- 5. Total CPU Frequency (MHz) -->
         <div class="g-card">
           <div class="g-top">
             <div class="g-title-wrap">
-              <span class="g-title">CPU Frequency (MHz)</span>
+              <span class="g-title">Total CPU Frequency (MHz)</span>
               <span class="g-badge" id="cpuFreqBadge">--</span>
             </div>
             <div class="g-legend">
-              <span class="g-leg-item"><i class="g-dot" style="background: var(--teal);"></i>Cluster A</span>
-              <span class="g-leg-item"><i class="g-dot" style="background: var(--amber);"></i>Cluster B</span>
-              <span class="g-leg-item"><i class="g-dot" style="background: var(--blue);"></i>Mean</span>
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--blue);"></i>All Cores Sum (MHz)</span>
             </div>
           </div>
           <div class="g-canvas-wrap">
@@ -1040,7 +1030,7 @@
           </div>
           <div class="g-foot">
             <span id="cpuFreqFootLeft">AVG: -- · MIN: -- · MAX: --</span>
-            <span id="cpuFreqFootRight">Peak Core: --</span>
+            <span id="cpuFreqFootRight">Latest: --</span>
           </div>
         </div>
 
@@ -1065,16 +1055,15 @@
           </div>
         </div>
 
-        <!-- 7. CPU Temperature (°C) -->
+        <!-- 7. Battery Temperature (°C) -->
         <div class="g-card">
           <div class="g-top">
             <div class="g-title-wrap">
-              <span class="g-title">CPU Temperature (°C)</span>
+              <span class="g-title">Battery Temperature (°C)</span>
               <span class="g-badge" id="cpuTempBadge">--</span>
             </div>
             <div class="g-legend">
-              <span class="g-leg-item"><i class="g-dot" style="background: var(--teal);"></i>CPU °C</span>
-              <span class="g-leg-item"><i class="g-dot" style="background: var(--amber);"></i>BAT °C</span>
+              <span class="g-leg-item"><i class="g-dot" style="background: var(--amber);"></i>Battery °C</span>
             </div>
           </div>
           <div class="g-canvas-wrap">
@@ -1082,7 +1071,7 @@
           </div>
           <div class="g-foot">
             <span id="cpuTempFootLeft">MAX: -- · MIN: -- · AVG: --</span>
-            <span id="cpuTempFootRight">BAT MAX: --</span>
+            <span id="cpuTempFootRight">Latest: --</span>
           </div>
         </div>
       </div>
@@ -1148,6 +1137,85 @@
         min: min,
         max: max
       };
+    }
+
+    function getPerSecondMetrics(data) {
+      var fields = (data && data.data && data.data.fields) || [];
+      var rows = (data && data.data && data.data.rows) || [];
+
+      var cpuLoadIdx = fields.indexOf("cpu_loads");
+      var cpuFreqIdx = fields.indexOf("cpu_frequencies");
+      var capIdx     = fields.indexOf("capacity");
+      var tempIdx    = fields.indexOf("temperature");
+      var currIdx    = fields.indexOf("bat_current");
+      var voltIdx    = fields.indexOf("voltage");
+
+      return rows.map(function (row, idx) {
+        // 1. CPU usage % (average across cores in the row)
+        var cpuUsagePct = null;
+        if (cpuLoadIdx !== -1 && typeof row[cpuLoadIdx] === "string") {
+          try {
+            var loads = JSON.parse(row[cpuLoadIdx]);
+            if (Array.isArray(loads) && loads.length) {
+              var lSum = 0, lCount = 0;
+              for (var i = 0; i < loads.length; i++) {
+                if (typeof loads[i] === "number") {
+                  lSum += loads[i];
+                  lCount++;
+                }
+              }
+              if (lCount > 0) cpuUsagePct = +(lSum / lCount).toFixed(1);
+            }
+          } catch (_) {}
+        }
+
+        // 2. Total CPU frequency combined in MHz (sum of all cores in the row)
+        var totalCpuFreqMhz = null;
+        if (cpuFreqIdx !== -1 && typeof row[cpuFreqIdx] === "string") {
+          try {
+            var freqs = JSON.parse(row[cpuFreqIdx]);
+            if (Array.isArray(freqs) && freqs.length) {
+              var fSumMhz = 0, fCount = 0;
+              for (var j = 0; j < freqs.length; j++) {
+                if (typeof freqs[j] === "number") {
+                  fSumMhz += freqs[j] / 1000; // kHz -> MHz
+                  fCount++;
+                }
+              }
+              if (fCount > 0) totalCpuFreqMhz = Math.round(fSumMhz);
+            }
+          } catch (_) {}
+        }
+
+        // 3. Battery percentage
+        var batteryPct = (capIdx !== -1 && typeof row[capIdx] === "number")
+          ? row[capIdx]
+          : null;
+
+        // 4. Battery temperature (°C)
+        var batteryTempC = (tempIdx !== -1 && typeof row[tempIdx] === "number")
+          ? +row[tempIdx].toFixed(1)
+          : null;
+
+        // 5. Power draw wattage (derived from bat_current * voltage; 0 when bat_current is 0)
+        var powerWatts = null;
+        if (
+          currIdx !== -1 && voltIdx !== -1 &&
+          typeof row[currIdx] === "number" && typeof row[voltIdx] === "number"
+        ) {
+          var watts = (row[currIdx] / 1000) * (row[voltIdx] / 1000);
+          powerWatts = +watts.toFixed(2);
+        }
+
+        return {
+          sec: idx + 1,
+          cpuUsagePct: cpuUsagePct,
+          powerWatts: powerWatts,
+          batteryPct: batteryPct,
+          batteryTempC: batteryTempC,
+          totalCpuFreqMhz: totalCpuFreqMhz
+        };
+      });
     }
 
     function getCombinedPerfStats(data) {
@@ -1286,7 +1354,7 @@
     (function () {
       const $ = (id) => document.getElementById(id);
 
-      const PLOT_PAD_L = 42;
+      const PLOT_PAD_L = 46;
       const PLOT_PAD_R = 38;
       const PLOT_PAD_T = 14;
       const PLOT_PAD_B = 18;
@@ -1294,21 +1362,16 @@
       const state = {
         rawData: null,
         fpsList: [],
+        perSecondSeries: [],
         series: {
           frameMs: [],
           jank: [],
           bigJank: [],
-          cpuTotal: [],
-          cpuLow: [],
-          cpuHigh: [],
-          cpuFreqMeanMhz: [],
-          cpuFreqLowMhz: [],
-          cpuFreqHighMhz: [],
-          cpuFreqPeakMhz: [],
-          powerW: [],
-          capacityPct: [],
-          cpuTempC: [],
-          batTempC: []
+          cpuUsagePct: [],
+          totalCpuFreqMhz: [],
+          powerWatts: [],
+          batteryPct: [],
+          batteryTempC: []
         },
         fields: [],
         rows: [],
@@ -1528,27 +1591,37 @@
           }
           const fps = Math.max(85.0, Math.min(121.5, 118.6 + wave + jitter + drop));
           const frameMs = +(1000 / fps).toFixed(2);
-          const powerW = +(3.9 + Math.sin(i * 0.08 + seed) * 0.45 + (rowBig ? 0.5 : 0)).toFixed(2);
+
+          const batCurrentMa = Math.round((950 + Math.sin(i * 0.09 + seed) * 160 + (rowBig ? 90 : 0)));
+          const voltageMv = Math.round(4050 - (i / total) * 140 + Math.cos(i * 0.07) * 25);
+          const powerW = +((batCurrentMa / 1000) * (voltageMv / 1000)).toFixed(2);
           const capPct = Math.max(20, Math.round(92 - (i / total) * 8));
           const batTemp = +(36.0 + (i / total) * 3.6 + Math.sin(i * 0.11 + seed) * 0.35).toFixed(1);
           const cpuTemp = +(44.0 + (i / total) * 6.8 + Math.sin(i * 0.14 + seed) * 1.2).toFixed(1);
 
-          const c0 = 1400 + Math.round(Math.abs(Math.sin(i * 0.17 + seed)) * 650);
-          const c1 = 1550 + Math.round(Math.abs(Math.cos(i * 0.15 + seed)) * 650);
-          const c2 = 1650 + Math.round(Math.abs(Math.sin(i * 0.21 + seed)) * 750);
-          const c3 = 1800 + Math.round(Math.abs(Math.cos(i * 0.19 + seed)) * 850);
-          const c4 = 2100 + Math.round(Math.abs(Math.sin(i * 0.13 + seed)) * 900);
-          const c5 = 2250 + Math.round(Math.abs(Math.cos(i * 0.16 + seed)) * 950);
-          const c6 = 2450 + Math.round(Math.abs(Math.sin(i * 0.23 + seed)) * 1050);
-          const c7 = 2700 + Math.round(Math.abs(Math.cos(i * 0.27 + seed)) * 1150);
-          const cpuFreqsJson = JSON.stringify([
-            c0 * 1000, c1 * 1000, c2 * 1000, c3 * 1000,
-            c4 * 1000, c5 * 1000, c6 * 1000, c7 * 1000
-          ]);
+          const loadsArr = [
+            +(22 + Math.abs(Math.sin(i * 0.17 + seed)) * 30).toFixed(1),
+            +(25 + Math.abs(Math.cos(i * 0.15 + seed)) * 32).toFixed(1),
+            +(28 + Math.abs(Math.sin(i * 0.21 + seed)) * 34).toFixed(1),
+            +(30 + Math.abs(Math.cos(i * 0.19 + seed)) * 36).toFixed(1),
+            +(35 + Math.abs(Math.sin(i * 0.13 + seed)) * 40).toFixed(1),
+            +(38 + Math.abs(Math.cos(i * 0.16 + seed)) * 42).toFixed(1),
+            +(42 + Math.abs(Math.sin(i * 0.23 + seed)) * 45).toFixed(1),
+            +(45 + Math.abs(Math.cos(i * 0.27 + seed)) * 48).toFixed(1)
+          ];
+          const cpuLoadsJson = JSON.stringify(loadsArr);
 
-          const cpuLowUsage = +(18 + Math.abs(Math.sin(i * 0.19 + seed)) * 34).toFixed(1);
-          const cpuHighUsage = +(28 + Math.abs(Math.cos(i * 0.11 + seed)) * 46).toFixed(1);
-          const cpuTotalUsage = +Math.min(98, (cpuLowUsage * 0.55 + cpuHighUsage * 0.45) + (rowBig ? 14 : 0)).toFixed(1);
+          const freqsKhz = [
+            (1400 + Math.round(Math.abs(Math.sin(i * 0.17 + seed)) * 650)) * 1000,
+            (1550 + Math.round(Math.abs(Math.cos(i * 0.15 + seed)) * 650)) * 1000,
+            (1650 + Math.round(Math.abs(Math.sin(i * 0.21 + seed)) * 750)) * 1000,
+            (1800 + Math.round(Math.abs(Math.cos(i * 0.19 + seed)) * 850)) * 1000,
+            (2100 + Math.round(Math.abs(Math.sin(i * 0.13 + seed)) * 900)) * 1000,
+            (2250 + Math.round(Math.abs(Math.cos(i * 0.16 + seed)) * 950)) * 1000,
+            (2450 + Math.round(Math.abs(Math.sin(i * 0.23 + seed)) * 1050)) * 1000,
+            (2700 + Math.round(Math.abs(Math.cos(i * 0.27 + seed)) * 1150)) * 1000
+          ];
+          const cpuFreqsJson = JSON.stringify(freqsKhz);
 
           const gpuFreq = seed % 2 === 0 ? 0 : 680 + (i % 6) * 45;
           const gpuLoad = 42 + (i % 18) * 2;
@@ -1565,9 +1638,8 @@
 
           rows.push([
             i + 1, +fps.toFixed(1), frameMs, rowJank, rowBig,
-            powerW, capPct, batTemp, cpuTemp,
-            cpuTotalUsage, cpuLowUsage, cpuHighUsage,
-            cpuFreqsJson, gpuFreq, gpuLoad, ddrFreq
+            batCurrentMa, voltageMv, capPct, batTemp, cpuTemp,
+            cpuLoadsJson, cpuFreqsJson, gpuFreq, gpuLoad, ddrFreq
           ]);
         }
 
@@ -1575,8 +1647,8 @@
           session: {
             appName: "Telemetry Session",
             pkg: "com.example.session",
-            versionName: "4.2.0",
-            versionCode: "420",
+            versionName: "4.3.0",
+            versionCode: "430",
             time: Date.now(),
             durationMs: total * 1000,
             device: "Device Telemetry",
@@ -1596,9 +1668,8 @@
           data: {
             fields: [
               "idx", "fps", "frame_ms", "jank", "big_jank",
-              "power_w", "capacity", "bat_temp", "cpu_temp",
-              "cpu_usage", "cpu_low_usage", "cpu_high_usage",
-              "cpu_frequencies", "gpu_frequency", "gpu_load", "ddr_freq"
+              "bat_current", "voltage", "capacity", "temperature", "cpu_temp",
+              "cpu_loads", "cpu_frequencies", "gpu_frequency", "gpu_load", "ddr_freq"
             ],
             rows
           }
@@ -1647,20 +1718,16 @@
         return fname !== undefined ? row[fname] : null;
       }
 
-      function avgNormalizedColumn(rows, fields, colIdx, normalizer) {
-        if (colIdx < 0 || !rows.length) return null;
-        const fieldName = String(fields[colIdx] || "");
-        const nums = rows.map((r) => normalizer(getRowCell(r, fields, colIdx), fieldName)).filter((v) => v !== null);
-        if (!nums.length) return null;
-        return nums.reduce((a, b) => a + b, 0) / nums.length;
+      function avgValues(arr) {
+        const valid = arr.filter((v) => isNum(v));
+        if (!valid.length) return null;
+        return valid.reduce((a, b) => a + b, 0) / valid.length;
       }
 
-      function maxNormalizedColumn(rows, fields, colIdx, normalizer) {
-        if (colIdx < 0 || !rows.length) return null;
-        const fieldName = String(fields[colIdx] || "");
-        const nums = rows.map((r) => normalizer(getRowCell(r, fields, colIdx), fieldName)).filter((v) => v !== null);
-        if (!nums.length) return null;
-        return Math.max(...nums);
+      function maxValues(arr) {
+        const valid = arr.filter((v) => isNum(v));
+        if (!valid.length) return null;
+        return Math.max(...valid);
       }
 
       function percentile(arr, p) {
@@ -1708,50 +1775,25 @@
         });
       }
 
-      function extractSeries(fields, rows, fpsList) {
+      function extractAuxSeries(fields, rows, fpsList, perSecond) {
         const frameMsCol = findColIndex(fields, ["frame_ms", "frametime", "frame_time", "ft_ms", "ms"], [/frame.?ms|frametime/i]);
         const jankCol = findColIndex(fields, ["jank", "jank_count"], [/^jank$|jank.?count/i]);
         const bigJankCol = findColIndex(fields, ["big_jank", "bigJank", "severe_jank"], [/big.?jank|severe.?jank/i]);
-        const powerCol = findColIndex(fields, ["power_w", "power", "avg_power", "mw", "power_mw", "pwr"], [/power|\bpwr\b|\bmw\b/i]);
-        const capCol = findColIndex(fields, ["capacity", "battery_level", "soc", "cap"], [/capacity|\bsoc\b|batt.?level/i]);
-        const batCol = findColIndex(
-          fields,
-          ["bat_temp", "battery_temp", "bat_temp_max", "battery_temp_max", "battery"],
-          [/bat.*temp|battery.*temp|\bbat\b|\bbattery\b/i]
-        );
-        const cpuTempCol = findColIndex(
-          fields,
-          ["cpu_temp", "cpu_temperature", "temp_cpu", "soc_temp"],
-          [/cpu.*temp|temp.*cpu|soc.*temp/i]
-        );
-        const cpuTotalCol = findColIndex(
-          fields,
-          ["cpu_usage", "cpu", "cpu_total", "total_cpu"],
-          [/cpu.?usage|cpu.?load|^cpu$/i]
-        );
-        const cpuLowCol = findColIndex(fields, ["cpu_low_usage", "cpu_0_5", "little_cpu"], [/cpu.?low|0.?5|little/i]);
-        const cpuHighCol = findColIndex(fields, ["cpu_high_usage", "cpu_6_7", "big_cpu", "prime_cpu"], [/cpu.?high|6.?7|prime|big.?cpu/i]);
-        const cpuFreqCol = findColIndex(fields, ["cpu_frequencies", "cpu_freq"], [/cpu.?freq/i]);
 
         const frameMs = [];
         const jank = [];
         const bigJank = [];
-        const cpuTotal = [];
-        const cpuLow = [];
-        const cpuHigh = [];
-        const cpuFreqMeanMhz = [];
-        const cpuFreqLowMhz = [];
-        const cpuFreqHighMhz = [];
-        const cpuFreqPeakMhz = [];
-        const powerW = [];
-        const capacityPct = [];
-        const cpuTempC = [];
-        const batTempC = [];
+        const cpuUsagePct = [];
+        const totalCpuFreqMhz = [];
+        const powerWatts = [];
+        const batteryPct = [];
+        const batteryTempC = [];
 
         const n = rows.length;
         for (let i = 0; i < n; i++) {
           const r = rows[i];
           const fpsVal = fpsList[i];
+          const ps = perSecond[i] || {};
 
           const rawFt = frameMsCol >= 0 ? toNum(getRowCell(r, fields, frameMsCol)) : null;
           frameMs.push(rawFt !== null ? rawFt : (isNum(fpsVal) && fpsVal > 0 ? 1000 / fpsVal : null));
@@ -1762,71 +1804,17 @@
           const bjv = bigJankCol >= 0 ? toNum(getRowCell(r, fields, bigJankCol)) : null;
           bigJank.push(bjv !== null ? bjv : 0);
 
-          const cTot = cpuTotalCol >= 0 ? toNum(getRowCell(r, fields, cpuTotalCol)) : null;
-          cpuTotal.push(cTot !== null && cTot >= 0 && cTot <= 100 ? cTot : null);
-
-          const cLow = cpuLowCol >= 0 ? toNum(getRowCell(r, fields, cpuLowCol)) : null;
-          cpuLow.push(cLow !== null && cLow >= 0 && cLow <= 100 ? cLow : null);
-
-          const cHigh = cpuHighCol >= 0 ? toNum(getRowCell(r, fields, cpuHighCol)) : null;
-          cpuHigh.push(cHigh !== null && cHigh >= 0 && cHigh <= 100 ? cHigh : null);
-
-          let meanMhz = null, lowMhz = null, highMhz = null, peakMhz = null;
-          if (cpuFreqCol >= 0) {
-            const rawCell = getRowCell(r, fields, cpuFreqCol);
-            let arr = null;
-            if (Array.isArray(rawCell)) arr = rawCell;
-            else if (typeof rawCell === "string") {
-              try { arr = JSON.parse(rawCell); } catch (_) {}
-            }
-            if (Array.isArray(arr) && arr.length) {
-              const mhzList = [];
-              for (let c = 0; c < arr.length; c++) {
-                const fv = toNum(arr[c]);
-                if (fv !== null && fv >= 0) {
-                  mhzList.push(fv > 20000 ? fv / 1000 : fv);
-                }
-              }
-              if (mhzList.length) {
-                let sumM = 0, maxM = -Infinity;
-                for (let k = 0; k < mhzList.length; k++) {
-                  sumM += mhzList[k];
-                  if (mhzList[k] > maxM) maxM = mhzList[k];
-                }
-                meanMhz = sumM / mhzList.length;
-                peakMhz = maxM;
-                const split = Math.max(1, Math.floor(mhzList.length * 0.75));
-                const lowSlice = mhzList.slice(0, split);
-                const highSlice = mhzList.slice(split);
-                lowMhz = lowSlice.reduce((a, b) => a + b, 0) / lowSlice.length;
-                highMhz = highSlice.length ? (highSlice.reduce((a, b) => a + b, 0) / highSlice.length) : peakMhz;
-              }
-            }
-          }
-          cpuFreqMeanMhz.push(meanMhz);
-          cpuFreqLowMhz.push(lowMhz);
-          cpuFreqHighMhz.push(highMhz);
-          cpuFreqPeakMhz.push(peakMhz);
-
-          const pw = powerCol >= 0 ? normalizePower(getRowCell(r, fields, powerCol), fields[powerCol]) : null;
-          powerW.push(pw);
-
-          const cap = capCol >= 0 ? toNum(getRowCell(r, fields, capCol)) : null;
-          capacityPct.push(cap !== null && cap >= 0 && cap <= 100 ? cap : null);
-
-          const ct = cpuTempCol >= 0 ? normalizeTemp(getRowCell(r, fields, cpuTempCol), fields[cpuTempCol]) : null;
-          cpuTempC.push(ct);
-
-          const bt = batCol >= 0 ? normalizeTemp(getRowCell(r, fields, batCol), fields[batCol]) : null;
-          batTempC.push(bt);
+          cpuUsagePct.push(isNum(ps.cpuUsagePct) ? ps.cpuUsagePct : null);
+          totalCpuFreqMhz.push(isNum(ps.totalCpuFreqMhz) ? ps.totalCpuFreqMhz : null);
+          powerWatts.push(isNum(ps.powerWatts) ? ps.powerWatts : null);
+          batteryPct.push(isNum(ps.batteryPct) ? ps.batteryPct : null);
+          batteryTempC.push(isNum(ps.batteryTempC) ? ps.batteryTempC : null);
         }
 
         return {
           frameMs, jank, bigJank,
-          cpuTotal, cpuLow, cpuHigh,
-          cpuFreqMeanMhz, cpuFreqLowMhz, cpuFreqHighMhz, cpuFreqPeakMhz,
-          powerW, capacityPct, cpuTempC, batTempC,
-          cols: { frameMsCol, powerCol, batCol, cpuTempCol }
+          cpuUsagePct, totalCpuFreqMhz, powerWatts, batteryPct, batteryTempC,
+          cols: { frameMsCol }
         };
       }
 
@@ -1841,23 +1829,24 @@
         state.fields = fields;
         state.rows = rows;
 
+        const perSecondSeries = getPerSecondMetrics(state.rawData);
+        state.perSecondSeries = perSecondSeries;
+
         const fpsCol = findColIndex(fields, ["fps", "FPS", "real_fps", "avg_fps"], [/\bfps\b/i]);
         state.fpsList = fpsCol >= 0
           ? rows.map((row) => toNum(getRowCell(row, fields, fpsCol))).filter((v) => v !== null)
           : [];
 
-        const extracted = extractSeries(fields, rows, state.fpsList);
+        const extracted = extractAuxSeries(fields, rows, state.fpsList, perSecondSeries);
         state.series = extracted;
         state.colMap = {
           fpsCol,
-          frameMsCol: extracted.cols.frameMsCol,
-          powerCol: extracted.cols.powerCol,
-          batMaxCol: extracted.cols.batCol
+          frameMsCol: extracted.cols.frameMsCol
         };
 
         const fpsAvg = toNum(findRawFromMap(summary, ["fpsAvg", "avgFps", "fps_avg", "avg_fps"]).val) ??
           toNum(findRawFromMap(session, ["fpsAvg", "avgFps", "fps_avg"]).val) ??
-          (state.fpsList.length ? state.fpsList.reduce((a, b) => a + b, 0) / state.fpsList.length : null);
+          avgValues(state.fpsList);
 
         const fpsMin = toNum(findRawFromMap(summary, ["fpsMin", "minFps", "fps_min", "min_fps"]).val) ??
           (state.fpsList.length ? Math.min(...state.fpsList) : null);
@@ -1872,8 +1861,8 @@
 
         const pwrSumHit = findRawFromMap(summary, ["powerAvg", "avgPower", "power_avg", "powerW", "power", "pwr"]);
         let powerAvg = pwrSumHit.val !== null ? normalizePower(pwrSumHit.val, pwrSumHit.key) : null;
-        if (powerAvg === null && extracted.cols.powerCol >= 0) {
-          powerAvg = avgNormalizedColumn(rows, fields, extracted.cols.powerCol, normalizePower);
+        if (powerAvg === null) {
+          powerAvg = avgValues(extracted.powerWatts);
         }
 
         const batMaxHit = findRawFromMap(summary, [
@@ -1882,24 +1871,17 @@
           "batteryTemp", "batTemp", "battery_temp", "bat_temp"
         ]);
         let batteryTempMax = batMaxHit.val !== null ? normalizeTemp(batMaxHit.val, batMaxHit.key) : null;
-        if (batteryTempMax === null && extracted.cols.batCol >= 0) {
-          batteryTempMax = maxNormalizedColumn(rows, fields, extracted.cols.batCol, normalizeTemp);
+        if (batteryTempMax === null) {
+          batteryTempMax = maxValues(extracted.batteryTempC);
         }
 
         const cpuAvgHit = findRawFromMap(summary, ["cpuTempAvg", "cpu_temp_avg", "avgCpuTemp", "avg_cpu_temp", "cpuAvg"]);
         const cpuMinHit = findRawFromMap(summary, ["cpuTempMin", "cpu_temp_min", "minCpuTemp", "min_cpu_temp", "cpuMin"]);
         const cpuMaxHit = findRawFromMap(summary, ["cpuTempMax", "cpu_temp_max", "maxCpuTemp", "max_cpu_temp", "cpuMax"]);
 
-        const validCpuTemps = extracted.cpuTempC.filter((v) => v !== null);
-        const cpuTempAvg = cpuAvgHit.val !== null
-          ? normalizeTemp(cpuAvgHit.val, cpuAvgHit.key)
-          : (validCpuTemps.length ? validCpuTemps.reduce((a, b) => a + b, 0) / validCpuTemps.length : null);
-        const cpuTempMin = cpuMinHit.val !== null
-          ? normalizeTemp(cpuMinHit.val, cpuMinHit.key)
-          : (validCpuTemps.length ? Math.min(...validCpuTemps) : null);
-        const cpuTempMax = cpuMaxHit.val !== null
-          ? normalizeTemp(cpuMaxHit.val, cpuMaxHit.key)
-          : (validCpuTemps.length ? Math.max(...validCpuTemps) : null);
+        const cpuTempAvg = cpuAvgHit.val !== null ? normalizeTemp(cpuAvgHit.val, cpuAvgHit.key) : null;
+        const cpuTempMin = cpuMinHit.val !== null ? normalizeTemp(cpuMinHit.val, cpuMinHit.key) : null;
+        const cpuTempMax = cpuMaxHit.val !== null ? normalizeTemp(cpuMaxHit.val, cpuMaxHit.key) : null;
 
         const p1Low = percentile(state.fpsList, 1);
         const p5Low = percentile(state.fpsList, 5);
@@ -2052,10 +2034,11 @@
         const m = state.metrics;
         const s = state.series;
 
-        // 1. FPS & Temp
+        // 1. FPS & Battery Temp
+        const batStats = getStats(s.batteryTempC.filter((v) => isNum(v)));
         $("fpsGraphBadge").textContent = isNum(m.fpsAvg) ? `${m.fpsAvg.toFixed(1)} FPS AVG` : "--";
         $("fpsGraphFootLeft").textContent = `AVG: ${isNum(m.fpsAvg) ? m.fpsAvg.toFixed(1) : "--"} · MIN: ${isNum(m.fpsMin) ? m.fpsMin.toFixed(1) : "--"} · MAX: ${isNum(m.fpsMax) ? m.fpsMax.toFixed(1) : "--"}`;
-        $("fpsGraphFootRight").textContent = `BAT MAX: ${isNum(m.batteryTempMax) ? m.batteryTempMax.toFixed(1) + "°C" : "--"}`;
+        $("fpsGraphFootRight").textContent = `BAT AVG: ${batStats.avg !== null ? batStats.avg.toFixed(1) + "°C" : "--"} · MAX: ${batStats.max !== null ? batStats.max.toFixed(1) + "°C" : "--"}`;
 
         // 2. Jank
         const jSum = isNum(m.jank) ? Math.round(m.jank) : 0;
@@ -2072,30 +2055,31 @@
         $("ftGraphFootLeft").textContent = `MAX: ${ftStats.max !== null ? ftStats.max.toFixed(2) + "ms" : "--"} · AVG: ${ftStats.avg !== null ? ftStats.avg.toFixed(2) + "ms" : "--"}`;
         $("ftGraphFootRight").textContent = `P99: ${isNum(ftP99) ? ftP99.toFixed(2) + "ms" : "--"}`;
 
-        // 4. CPU Usage
-        const cpuUStats = getStats(s.cpuTotal.filter((v) => isNum(v)));
-        $("cpuUsageBadge").textContent = cpuUStats.avg !== null ? `${cpuUStats.avg.toFixed(0)}% AVG` : "--";
-        $("cpuUsageFootLeft").textContent = `AVG: ${cpuUStats.avg !== null ? cpuUStats.avg.toFixed(0) + "%" : "--"} · MAX: ${cpuUStats.max !== null ? cpuUStats.max.toFixed(0) + "%" : "--"}`;
-        $("cpuUsageFootRight").textContent = `MIN: ${cpuUStats.min !== null ? cpuUStats.min.toFixed(0) + "%" : "--"}`;
+        // 4. CPU Usage (%) from getPerSecondMetrics.cpuUsagePct
+        const cpuUStats = getStats(s.cpuUsagePct.filter((v) => isNum(v)));
+        $("cpuUsageBadge").textContent = cpuUStats.avg !== null ? `${cpuUStats.avg.toFixed(1)}% AVG` : "--";
+        $("cpuUsageFootLeft").textContent = `AVG: ${cpuUStats.avg !== null ? cpuUStats.avg.toFixed(1) + "%" : "--"} · MAX: ${cpuUStats.max !== null ? cpuUStats.max.toFixed(1) + "%" : "--"}`;
+        $("cpuUsageFootRight").textContent = `MIN: ${cpuUStats.min !== null ? cpuUStats.min.toFixed(1) + "%" : "--"}`;
 
-        // 5. CPU Freq
-        const freqStats = getStats(s.cpuFreqMeanMhz.filter((v) => isNum(v)));
-        const peakStats = getStats(s.cpuFreqPeakMhz.filter((v) => isNum(v)));
+        // 5. Total CPU Frequency (MHz) from getPerSecondMetrics.totalCpuFreqMhz
+        const freqStats = getStats(s.totalCpuFreqMhz.filter((v) => isNum(v)));
+        const latestFreq = [...s.totalCpuFreqMhz].reverse().find((v) => isNum(v));
         $("cpuFreqBadge").textContent = freqStats.avg !== null ? `${freqStats.avg.toFixed(0)} MHz AVG` : "--";
-        $("cpuFreqFootLeft").textContent = `AVG: ${freqStats.avg !== null ? freqStats.avg.toFixed(0) + "MHz" : "--"} · MIN: ${freqStats.min !== null ? freqStats.min.toFixed(0) + "MHz" : "--"} · MAX: ${freqStats.max !== null ? freqStats.max.toFixed(0) + "MHz" : "--"}`;
-        $("cpuFreqFootRight").textContent = `PEAK CORE: ${peakStats.max !== null ? peakStats.max.toFixed(0) + "MHz" : "--"}`;
+        $("cpuFreqFootLeft").textContent = `AVG: ${freqStats.avg !== null ? freqStats.avg.toFixed(0) + " MHz" : "--"} · MIN: ${freqStats.min !== null ? freqStats.min.toFixed(0) + " MHz" : "--"} · MAX: ${freqStats.max !== null ? freqStats.max.toFixed(0) + " MHz" : "--"}`;
+        $("cpuFreqFootRight").textContent = `LATEST: ${isNum(latestFreq) ? latestFreq.toFixed(0) + " MHz" : "--"}`;
 
-        // 6. Power & Capacity
-        const pwrStats = getStats(s.powerW.filter((v) => isNum(v)));
-        const capLast = [...s.capacityPct].reverse().find((v) => isNum(v));
+        // 6. Power (W) & Capacity (%) from getPerSecondMetrics
+        const pwrStats = getStats(s.powerWatts.filter((v) => isNum(v)));
+        const capLast = [...s.batteryPct].reverse().find((v) => isNum(v));
         $("powerBadge").textContent = pwrStats.avg !== null ? `${pwrStats.avg.toFixed(2)} W AVG` : "--";
         $("powerFootLeft").textContent = `MAX: ${pwrStats.max !== null ? pwrStats.max.toFixed(2) + "W" : "--"} · MIN: ${pwrStats.min !== null ? pwrStats.min.toFixed(2) + "W" : "--"} · AVG: ${pwrStats.avg !== null ? pwrStats.avg.toFixed(2) + "W" : "--"}`;
         $("powerFootRight").textContent = `CAP: ${isNum(capLast) ? capLast.toFixed(0) + "%" : "--"}`;
 
-        // 7. CPU Temp
-        $("cpuTempBadge").textContent = isNum(m.cpuTempAvg) ? `${m.cpuTempAvg.toFixed(1)}°C AVG` : "--";
-        $("cpuTempFootLeft").textContent = `MAX: ${isNum(m.cpuTempMax) ? m.cpuTempMax.toFixed(1) + "°C" : "--"} · MIN: ${isNum(m.cpuTempMin) ? m.cpuTempMin.toFixed(1) + "°C" : "--"} · AVG: ${isNum(m.cpuTempAvg) ? m.cpuTempAvg.toFixed(1) + "°C" : "--"}`;
-        $("cpuTempFootRight").textContent = `BAT MAX: ${isNum(m.batteryTempMax) ? m.batteryTempMax.toFixed(1) + "°C" : "--"}`;
+        // 7. Battery Temperature (°C) from getPerSecondMetrics.batteryTempC
+        const latestBat = [...s.batteryTempC].reverse().find((v) => isNum(v));
+        $("cpuTempBadge").textContent = batStats.avg !== null ? `${batStats.avg.toFixed(1)}°C AVG` : "--";
+        $("cpuTempFootLeft").textContent = `MAX: ${batStats.max !== null ? batStats.max.toFixed(1) + "°C" : "--"} · MIN: ${batStats.min !== null ? batStats.min.toFixed(1) + "°C" : "--"} · AVG: ${batStats.avg !== null ? batStats.avg.toFixed(1) + "°C" : "--"}`;
+        $("cpuTempFootRight").textContent = `LATEST: ${isNum(latestBat) ? latestBat.toFixed(1) + "°C" : "--"}`;
       }
 
       function updateTarget() {
@@ -2252,13 +2236,6 @@
         wrap.innerHTML = `<table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table>`;
       }
 
-      function getRowVal(idx, colIdx, normalizer = toNum) {
-        if (colIdx < 0 || idx < 0 || idx >= state.rows.length) return null;
-        const row = state.rows[idx];
-        const fieldName = String(state.fields[colIdx] || "");
-        return normalizer(getRowCell(row, state.fields, colIdx), fieldName);
-      }
-
       function updateInspector(idx) {
         const vals = state.fpsList;
         const m = state.metrics;
@@ -2293,11 +2270,11 @@
           ["FPS", `${fpsVal.toFixed(1)}`],
           ["FRAME TIME", ftVal],
           ["VS TARGET", `${diffTarget >= 0 ? "+" : ""}${diffTarget.toFixed(1)}`],
-          ["CPU USAGE", isNum(s.cpuTotal[idx]) ? `${s.cpuTotal[idx].toFixed(0)}%` : "--"],
-          ["CPU FREQ", isNum(s.cpuFreqMeanMhz[idx]) ? `${s.cpuFreqMeanMhz[idx].toFixed(0)} MHz` : "--"],
-          ["POWER", isNum(s.powerW[idx]) ? `${s.powerW[idx].toFixed(2)}W` : "--"],
-          ["CPU TEMP", isNum(s.cpuTempC[idx]) ? `${s.cpuTempC[idx].toFixed(1)}°C` : "--"],
-          ["BAT TEMP", isNum(s.batTempC[idx]) ? `${s.batTempC[idx].toFixed(1)}°C` : "--"]
+          ["CPU USAGE", isNum(s.cpuUsagePct[idx]) ? `${s.cpuUsagePct[idx].toFixed(1)}%` : "--"],
+          ["CPU TOTAL", isNum(s.totalCpuFreqMhz[idx]) ? `${s.totalCpuFreqMhz[idx].toFixed(0)} MHz` : "--"],
+          ["POWER", isNum(s.powerWatts[idx]) ? `${s.powerWatts[idx].toFixed(2)}W` : "--"],
+          ["CAPACITY", isNum(s.batteryPct[idx]) ? `${s.batteryPct[idx].toFixed(0)}%` : "--"],
+          ["BAT TEMP", isNum(s.batteryTempC[idx]) ? `${s.batteryTempC[idx].toFixed(1)}°C` : "--"]
         ];
 
         $("inspectorStrip").innerHTML = cells.map(([k, v]) => `
@@ -2406,7 +2383,7 @@
         ctx.restore();
       }
 
-      function drawBarSeries(ctx, arr, xAt, yAt, plotH, baseY, color) {
+      function drawBarSeries(ctx, arr, xAt, yAt, baseY, color) {
         const n = arr.length;
         if (!n) return;
         const barW = Math.max(2, Math.min(8, (ctx.canvas._plotW / n) * 0.75));
@@ -2465,26 +2442,25 @@
 
         const xAt = (i) => (n > 1 ? padL + (i / (n - 1)) * plotW : padL + plotW / 2);
 
-        // Horizontal grid & left axis
         let leftBounds = { min: 0, max: 1, ok: false };
         let rightBounds = { min: 0, max: 100, ok: false };
 
         if (kind === "fpsTemp") {
           leftBounds = computeBounds([state.fpsList], isNum(state.metrics.fpsMin) ? state.metrics.fpsMin : null, isNum(state.metrics.fpsMax) ? state.metrics.fpsMax : null);
-          rightBounds = computeBounds([state.series.batTempC, state.series.cpuTempC], 25, 95);
+          rightBounds = computeBounds([state.series.batteryTempC], 25, 60);
         } else if (kind === "jank") {
           leftBounds = computeBounds([state.series.jank, state.series.bigJank], 0, 3);
         } else if (kind === "frameTime") {
           leftBounds = computeBounds([state.series.frameMs], 0, null);
         } else if (kind === "cpuUsage") {
-          leftBounds = computeBounds([state.series.cpuTotal, state.series.cpuLow, state.series.cpuHigh], 0, 100);
+          leftBounds = computeBounds([state.series.cpuUsagePct], 0, 100);
         } else if (kind === "cpuFreq") {
-          leftBounds = computeBounds([state.series.cpuFreqLowMhz, state.series.cpuFreqHighMhz, state.series.cpuFreqMeanMhz], 400, null);
+          leftBounds = computeBounds([state.series.totalCpuFreqMhz], 0, null);
         } else if (kind === "power") {
-          leftBounds = computeBounds([state.series.powerW], 0, null);
-          rightBounds = computeBounds([state.series.capacityPct], 0, 100);
+          leftBounds = computeBounds([state.series.powerWatts], 0, null);
+          rightBounds = computeBounds([state.series.batteryPct], 0, 100);
         } else if (kind === "cpuTemp") {
-          leftBounds = computeBounds([state.series.cpuTempC, state.series.batTempC], 25, 95);
+          leftBounds = computeBounds([state.series.batteryTempC], 25, 60);
         }
 
         const yLeft = (v) => padT + plotH - ((Math.max(leftBounds.min, Math.min(leftBounds.max, v)) - leftBounds.min) / Math.max(leftBounds.max - leftBounds.min, 1e-6)) * plotH;
@@ -2507,32 +2483,30 @@
 
           ctx.fillStyle = tc.muted;
           ctx.textAlign = "right";
-          ctx.fillText(kind === "jank" ? String(Math.round(lv)) : fmtTick(lv), padL - 5, gy);
+          const lLabel = kind === "jank" || kind === "cpuFreq" ? String(Math.round(lv)) : fmtTick(lv);
+          ctx.fillText(lLabel, padL - 5, gy);
 
           if (hasRightAxis && rightBounds.ok) {
             const rv = rightBounds.min + (rightBounds.max - rightBounds.min) * frac;
             ctx.textAlign = "left";
             ctx.fillStyle = kind === "fpsTemp" ? tc.amber : tc.cyan;
-            ctx.fillText(kind === "fpsTemp" ? `${Math.round(rv)}°` : `${Math.round(rv)}%`, padL + plotW + 5, gy);
+            ctx.fillText(kind === "fpsTemp" ? `${rv.toFixed(0)}°` : `${Math.round(rv)}%`, padL + plotW + 5, gy);
           }
         }
 
-        // Time axis labels
         ctx.textBaseline = "top";
         ctx.fillStyle = tc.muted;
         ctx.textAlign = "left";
         ctx.fillText("0s", padL, padT + plotH + 4);
         if (n > 2) {
           ctx.textAlign = "center";
-          const midSec = Math.round((n / 2));
-          ctx.fillText(`${midSec}s`, padL + plotW / 2, padT + plotH + 4);
+          ctx.fillText(`${Math.round(n / 2)}s`, padL + plotW / 2, padT + plotH + 4);
         }
         ctx.textAlign = "right";
         ctx.fillText(`${n}s`, padL + plotW, padT + plotH + 4);
 
-        // Series rendering per graph card
         if (kind === "fpsTemp") {
-          drawLineSeries(ctx, state.series.batTempC, xAt, yRight, tc.amber, 1.5, "");
+          drawLineSeries(ctx, state.series.batteryTempC, xAt, yRight, tc.amber, 1.5, "");
           drawLineSeries(ctx, state.fpsList, xAt, yLeft, tc.blue, 2.1, "38");
           if (isNum(state.metrics.fpsAvg) && state.metrics.fpsAvg >= leftBounds.min && state.metrics.fpsAvg <= leftBounds.max) {
             const ay = yLeft(state.metrics.fpsAvg);
@@ -2547,8 +2521,8 @@
             ctx.restore();
           }
         } else if (kind === "jank") {
-          drawBarSeries(ctx, state.series.jank, xAt, yLeft, plotH, padT + plotH, tc.cyan);
-          drawBarSeries(ctx, state.series.bigJank, xAt, yLeft, plotH, padT + plotH, tc.rose);
+          drawBarSeries(ctx, state.series.jank, xAt, yLeft, padT + plotH, tc.cyan);
+          drawBarSeries(ctx, state.series.bigJank, xAt, yLeft, padT + plotH, tc.rose);
         } else if (kind === "frameTime") {
           const budgetMs = 1000 / Math.max(state.targetFps, 1);
           if (budgetMs >= leftBounds.min && budgetMs <= leftBounds.max) {
@@ -2565,22 +2539,16 @@
           }
           drawLineSeries(ctx, state.series.frameMs, xAt, yLeft, tc.blue, 1.8, "28");
         } else if (kind === "cpuUsage") {
-          drawLineSeries(ctx, state.series.cpuLow, xAt, yLeft, tc.teal, 1.4, "");
-          drawLineSeries(ctx, state.series.cpuHigh, xAt, yLeft, tc.amber, 1.4, "");
-          drawLineSeries(ctx, state.series.cpuTotal, xAt, yLeft, tc.cyan, 2.0, "24");
+          drawLineSeries(ctx, state.series.cpuUsagePct, xAt, yLeft, tc.cyan, 2.0, "26");
         } else if (kind === "cpuFreq") {
-          drawLineSeries(ctx, state.series.cpuFreqLowMhz, xAt, yLeft, tc.teal, 1.4, "");
-          drawLineSeries(ctx, state.series.cpuFreqHighMhz, xAt, yLeft, tc.amber, 1.4, "");
-          drawLineSeries(ctx, state.series.cpuFreqMeanMhz, xAt, yLeft, tc.blue, 1.9, "20");
+          drawLineSeries(ctx, state.series.totalCpuFreqMhz, xAt, yLeft, tc.blue, 2.0, "26");
         } else if (kind === "power") {
-          drawLineSeries(ctx, state.series.capacityPct, xAt, yRight, tc.cyan, 1.4, "");
-          drawLineSeries(ctx, state.series.powerW, xAt, yLeft, tc.blue, 2.0, "30");
+          drawLineSeries(ctx, state.series.batteryPct, xAt, yRight, tc.cyan, 1.4, "");
+          drawLineSeries(ctx, state.series.powerWatts, xAt, yLeft, tc.blue, 2.0, "30");
         } else if (kind === "cpuTemp") {
-          drawLineSeries(ctx, state.series.batTempC, xAt, yLeft, tc.amber, 1.4, "");
-          drawLineSeries(ctx, state.series.cpuTempC, xAt, yLeft, tc.teal, 2.0, "28");
+          drawLineSeries(ctx, state.series.batteryTempC, xAt, yLeft, tc.amber, 2.0, "28");
         }
 
-        // Synced vertical cursor & pill tag
         if (isNum(highlightIdx) && highlightIdx >= 0 && highlightIdx < n) {
           const hx = xAt(highlightIdx);
           ctx.save();
@@ -2600,7 +2568,7 @@
           if (kind === "fpsTemp" && isNum(state.fpsList[highlightIdx])) {
             const v = state.fpsList[highlightIdx];
             dotY = yLeft(v);
-            tagStr = `#${highlightIdx + 1}: ${v.toFixed(1)} FPS` + (isNum(state.series.batTempC[highlightIdx]) ? ` · ${state.series.batTempC[highlightIdx].toFixed(1)}°C` : "");
+            tagStr = `#${highlightIdx + 1}: ${v.toFixed(1)} FPS` + (isNum(state.series.batteryTempC[highlightIdx]) ? ` · ${state.series.batteryTempC[highlightIdx].toFixed(1)}°C` : "");
           } else if (kind === "jank") {
             const jv = state.series.jank[highlightIdx] || 0;
             const bjv = state.series.bigJank[highlightIdx] || 0;
@@ -2611,23 +2579,23 @@
             const v = state.series.frameMs[highlightIdx];
             dotY = yLeft(v);
             tagStr = `#${highlightIdx + 1}: ${v.toFixed(2)} ms`;
-          } else if (kind === "cpuUsage" && isNum(state.series.cpuTotal[highlightIdx])) {
-            const v = state.series.cpuTotal[highlightIdx];
+          } else if (kind === "cpuUsage" && isNum(state.series.cpuUsagePct[highlightIdx])) {
+            const v = state.series.cpuUsagePct[highlightIdx];
             dotY = yLeft(v);
             dotColor = tc.cyan;
-            tagStr = `#${highlightIdx + 1}: ${v.toFixed(0)}%`;
-          } else if (kind === "cpuFreq" && isNum(state.series.cpuFreqMeanMhz[highlightIdx])) {
-            const v = state.series.cpuFreqMeanMhz[highlightIdx];
+            tagStr = `#${highlightIdx + 1}: ${v.toFixed(1)}%`;
+          } else if (kind === "cpuFreq" && isNum(state.series.totalCpuFreqMhz[highlightIdx])) {
+            const v = state.series.totalCpuFreqMhz[highlightIdx];
             dotY = yLeft(v);
             tagStr = `#${highlightIdx + 1}: ${v.toFixed(0)} MHz`;
-          } else if (kind === "power" && isNum(state.series.powerW[highlightIdx])) {
-            const v = state.series.powerW[highlightIdx];
+          } else if (kind === "power" && isNum(state.series.powerWatts[highlightIdx])) {
+            const v = state.series.powerWatts[highlightIdx];
             dotY = yLeft(v);
-            tagStr = `#${highlightIdx + 1}: ${v.toFixed(2)}W` + (isNum(state.series.capacityPct[highlightIdx]) ? ` · ${state.series.capacityPct[highlightIdx].toFixed(0)}%` : "");
-          } else if (kind === "cpuTemp" && isNum(state.series.cpuTempC[highlightIdx])) {
-            const v = state.series.cpuTempC[highlightIdx];
+            tagStr = `#${highlightIdx + 1}: ${v.toFixed(2)}W` + (isNum(state.series.batteryPct[highlightIdx]) ? ` · ${state.series.batteryPct[highlightIdx].toFixed(0)}%` : "");
+          } else if (kind === "cpuTemp" && isNum(state.series.batteryTempC[highlightIdx])) {
+            const v = state.series.batteryTempC[highlightIdx];
             dotY = yLeft(v);
-            dotColor = tc.teal;
+            dotColor = tc.amber;
             tagStr = `#${highlightIdx + 1}: ${v.toFixed(1)}°C`;
           }
 
