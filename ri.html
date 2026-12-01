@@ -339,6 +339,12 @@
       color: var(--muted);
     }
 
+    .block-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
     .block-grid-4 {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -363,6 +369,9 @@
     @media (max-width: 520px) {
       .block-grid-5 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .block-grid-2 {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -610,7 +619,6 @@
       color: var(--ink);
     }
 
-    /* 10-FPS Distribution Buckets */
     .bucket-list {
       display: flex;
       flex-direction: column;
@@ -810,10 +818,10 @@
 
       <div class="sub-block">
         <div class="sub-block-title">
-          <span>Average Temperatures</span>
+          <span>Battery Thermal Peak</span>
           <span id="tempCoverageNote">--</span>
         </div>
-        <div class="block-grid-5" id="tempBlocks"></div>
+        <div class="block-grid-2" id="tempBlocks"></div>
       </div>
 
       <div class="target-box">
@@ -986,39 +994,89 @@
         }
       }
 
-      function resolveAppIconSrc(session, summary) {
+      // Read app icon in standard Scene / SessionBridge / data-URI / base64 / URL formats
+      function decodeRawIconValue(raw, pkgName = "") {
+        if (!raw || typeof raw !== "string") return null;
+        const s = raw.trim();
+        if (!s) return null;
+
+        if (/^data:image\/[a-zA-Z0-9.+-]+;base64,/.test(s)) {
+          return s;
+        }
+        if (/^(https?:\/\/|file:\/\/|content:\/\/|android\.resource:\/\/|\.{0,2}\/|[a-zA-Z0-9_-]+\/)/i.test(s) && !/^[A-Za-z0-9+/=]{80,}$/.test(s.replace(/\s+/g, ""))) {
+          return s;
+        }
+
+        const compact = s.replace(/\s+/g, "");
+        if (/^[A-Za-z0-9+/=]{24,}$/.test(compact)) {
+          let mime = "image/png";
+          if (compact.startsWith("/9j/")) mime = "image/jpeg";
+          else if (compact.startsWith("R0lGOD")) mime = "image/gif";
+          else if (compact.startsWith("UklGR")) mime = "image/webp";
+          else if (compact.startsWith("PHN2Zy") || compact.startsWith("PD94bW")) mime = "image/svg+xml";
+          return `data:${mime};base64,${compact}`;
+        }
+        return null;
+      }
+
+      function resolveAppIconSrc(session, summary, rootData) {
+        const pkg = String(session?.pkg || session?.packageName || "").trim();
         const candidates = [
           session?.icon,
           session?.appIcon,
+          session?.app_icon,
           session?.iconBase64,
+          session?.icon_base64,
+          session?.iconData,
+          session?.icon_data,
           session?.iconUrl,
+          session?.icon_url,
+          session?.pkgIcon,
           summary?.icon,
-          summary?.appIcon
+          summary?.appIcon,
+          summary?.iconBase64,
+          rootData?.icon,
+          rootData?.appIcon,
+          rootData?.iconBase64
         ];
+
         if (typeof SessionBridge !== "undefined") {
-          for (const fnName of ["getAppIcon", "getIconBase64", "getSessionIcon"]) {
+          const bridgeFns = [
+            "getAppIcon",
+            "getIconBase64",
+            "getAppIconBase64",
+            "getSessionIcon",
+            "getPackageIcon",
+            "getIcon"
+          ];
+          for (const fnName of bridgeFns) {
             if (typeof SessionBridge[fnName] === "function") {
               try {
-                candidates.unshift(SessionBridge[fnName]());
+                const res = pkg && /pkg|package/i.test(fnName)
+                  ? SessionBridge[fnName](pkg)
+                  : SessionBridge[fnName]();
+                if (res) candidates.unshift(res);
               } catch (e) {}
             }
           }
         }
+
         for (const c of candidates) {
-          if (typeof c === "string" && c.trim() !== "") {
-            const s = c.trim();
-            if (s.startsWith("data:image/") || s.startsWith("http://") || s.startsWith("https://") || s.startsWith("file://")) {
-              return s;
-            }
-            if (/^[A-Za-z0-9+/=]{40,}$/.test(s.replace(/\s+/g, ""))) {
-              return `data:image/png;base64,${s.replace(/\s+/g, "")}`;
-            }
+          if (c && typeof c === "object") {
+            const nested = decodeRawIconValue(
+              c.base64 || c.data || c.uri || c.url || c.src || c.icon,
+              pkg
+            );
+            if (nested) return nested;
+          } else {
+            const decoded = decodeRawIconValue(c, pkg);
+            if (decoded) return decoded;
           }
         }
         return null;
       }
 
-      function renderAppIcon(session, summary) {
+      function renderAppIcon(session, summary, rootData) {
         const box = $("appIconBox");
         const name = String(session?.appName || session?.pkg || "FPS").trim();
         const initials = name
@@ -1028,7 +1086,7 @@
           .map((w) => w[0].toUpperCase())
           .join("") || "FPS";
 
-        const iconSrc = resolveAppIconSrc(session, summary);
+        const iconSrc = resolveAppIconSrc(session, summary, rootData);
         if (iconSrc) {
           box.innerHTML = `<img src="${escapeHtml(iconSrc)}" alt="${escapeHtml(name)} icon" />`;
           const img = box.querySelector("img");
@@ -1067,7 +1125,7 @@
         const rows = [];
         let sumFps = 0, minFps = Infinity, maxFps = -Infinity;
         let jank = 0, bigJank = 0;
-        let sumPower = 0, sumSoc = 0, sumCpu = 0, sumGpu = 0, sumDdr = 0, sumBat = 0;
+        let sumPower = 0, maxBatTemp = -Infinity;
 
         for (let i = 0; i < total; i++) {
           const wave = Math.sin((i + seed * 7) * 0.12) * 3.0;
@@ -1083,23 +1141,15 @@
           const fps = Math.max(30, Math.min(125, 119.3 + wave + jitter + drop));
           const frameMs = +(1000 / fps).toFixed(2);
           const powerW = +(3.8 + Math.sin(i * 0.08 + seed) * 0.4 + (drop < 0 ? 0.25 : 0)).toFixed(2);
-          const socTemp = +(41.5 + (i / total) * 4.5 + Math.sin(i * 0.15) * 0.3).toFixed(1);
-          const cpuTemp = +(56.0 + (i / total) * 2.4 + Math.cos(i * 0.17) * 0.35).toFixed(1);
-          const gpuTemp = +(43.0 + (i / total) * 4.2 + Math.sin(i * 0.12 + 1) * 0.3).toFixed(1);
-          const ddrTemp = +(39.8 + (i / total) * 2.8 + Math.cos(i * 0.1) * 0.2).toFixed(1);
-          const batTemp = +(36.2 + (i / total) * 2.6 + Math.sin(i * 0.09) * 0.2).toFixed(1);
+          const batTemp = +(35.8 + (i / total) * 3.8 + Math.sin(i * 0.11 + seed) * 0.4).toFixed(1);
 
           sumFps += fps;
           if (fps < minFps) minFps = fps;
           if (fps > maxFps) maxFps = fps;
           sumPower += powerW;
-          sumSoc += socTemp;
-          sumCpu += cpuTemp;
-          sumGpu += gpuTemp;
-          sumDdr += ddrTemp;
-          sumBat += batTemp;
+          if (batTemp > maxBatTemp) maxBatTemp = batTemp;
 
-          rows.push([i + 1, +fps.toFixed(1), frameMs, powerW, socTemp, cpuTemp, gpuTemp, ddrTemp, batTemp]);
+          rows.push([i + 1, +fps.toFixed(1), frameMs, powerW, batTemp]);
         }
 
         return {
@@ -1118,15 +1168,11 @@
               jank,
               bigJank,
               powerAvg: +(sumPower / total).toFixed(2),
-              socTempAvg: +(sumSoc / total).toFixed(1),
-              cpuTempAvg: +(sumCpu / total).toFixed(1),
-              gpuTempAvg: +(sumGpu / total).toFixed(1),
-              ddrTempAvg: +(sumDdr / total).toFixed(1),
-              batteryTempAvg: +(sumBat / total).toFixed(1)
+              batteryTempMax: +maxBatTemp.toFixed(1)
             }
           },
           data: {
-            fields: ["idx", "fps", "frame_ms", "power_w", "soc_temp", "cpu_temp", "gpu_temp", "ddr_temp", "bat_temp"],
+            fields: ["idx", "fps", "frame_ms", "power_w", "bat_temp"],
             rows
           }
         };
@@ -1175,6 +1221,16 @@
           .filter((v) => v !== null);
         if (!nums.length) return null;
         return nums.reduce((a, b) => a + b, 0) / nums.length;
+      }
+
+      function maxNormalizedColumn(rows, fields, colIdx, normalizer) {
+        if (colIdx < 0 || !rows.length) return null;
+        const fieldName = String(fields[colIdx] || "");
+        const nums = rows
+          .map((r) => normalizer(Array.isArray(r) ? r[colIdx] : r?.[fieldName], fieldName))
+          .filter((v) => v !== null);
+        if (!nums.length) return null;
+        return Math.max(...nums);
       }
 
       function percentile(arr, p) {
@@ -1236,13 +1292,13 @@
         const fpsCol = findColIndex(fields, ["fps", "FPS", "real_fps", "avg_fps"], [/\bfps\b/i]);
         const frameMsCol = findColIndex(fields, ["frame_ms", "frametime", "frame_time", "ft_ms", "ms"], [/frame.?ms|frametime/i]);
         const powerCol = findColIndex(fields, ["power_w", "power", "avg_power", "mw", "power_mw", "pwr"], [/power|\bpwr\b|\bmw\b/i]);
-        const socCol = findColIndex(fields, ["soc_temp", "soc", "soc_avg_temp", "temp_soc", "board_temp", "skin_temp"], [/soc.*temp|temp.*soc|\bsoc\b|board|skin/i]);
-        const cpuCol = findColIndex(fields, ["cpu_temp", "cpu", "cpu_avg_temp", "temp_cpu"], [/cpu.*temp|temp.*cpu|\bcpu\b/i]);
-        const gpuCol = findColIndex(fields, ["gpu_temp", "gpu", "gpu_avg_temp", "temp_gpu"], [/gpu.*temp|temp.*gpu|\bgpu\b/i]);
-        const ddrCol = findColIndex(fields, ["ddr_temp", "ddr", "ram_temp", "mem_temp", "temp_ddr"], [/ddr|ram.*temp|mem.*temp/i]);
-        const batCol = findColIndex(fields, ["bat_temp", "battery_temp", "battery", "temp_bat", "temp_battery"], [/bat.*temp|battery.*temp|\bbat\b|\bbattery\b/i]);
+        const batMaxCol = findColIndex(
+          fields,
+          ["bat_temp_max", "battery_temp_max", "max_bat_temp", "max_battery_temp", "bat_temp", "battery_temp", "battery", "temp_bat", "temp_battery"],
+          [/bat.*max|max.*bat|bat.*temp|battery.*temp|\bbat\b|\bbattery\b/i]
+        );
 
-        state.colMap = { fpsCol, frameMsCol, powerCol, socCol, cpuCol, gpuCol, ddrCol, batCol };
+        state.colMap = { fpsCol, frameMsCol, powerCol, batMaxCol };
 
         state.fpsList = fpsCol >= 0
           ? rows.map((row) => toNum(Array.isArray(row) ? row[fpsCol] : row?.[fields[fpsCol]])).filter((v) => v !== null)
@@ -1267,20 +1323,15 @@
           powerAvg = avgNormalizedColumn(rows, fields, powerCol, normalizePower);
         }
 
-        function resolveTemp(keys, colIdx) {
-          const hit = findRawFromMap(summary, keys);
-          if (hit.val !== null) {
-            const norm = normalizeTemp(hit.val, hit.key);
-            if (norm !== null) return norm;
-          }
-          return avgNormalizedColumn(rows, fields, colIdx, normalizeTemp);
+        const batMaxHit = findRawFromMap(summary, [
+          "batteryTempMax", "batTempMax", "battery_temp_max", "bat_temp_max",
+          "maxBatteryTemp", "maxBatTemp", "max_battery_temp", "max_bat_temp",
+          "batteryTemp", "batTemp", "battery_temp", "bat_temp"
+        ]);
+        let batteryTempMax = batMaxHit.val !== null ? normalizeTemp(batMaxHit.val, batMaxHit.key) : null;
+        if (batteryTempMax === null && batMaxCol >= 0) {
+          batteryTempMax = maxNormalizedColumn(rows, fields, batMaxCol, normalizeTemp);
         }
-
-        const socAvg = resolveTemp(["socTempAvg", "socAvgTemp", "soc_temp_avg", "socTemp", "soc_temp", "soc", "boardTempAvg", "skinTempAvg"], socCol);
-        const cpuAvg = resolveTemp(["cpuTempAvg", "cpuAvgTemp", "cpu_temp_avg", "cpuTemp", "cpu_temp", "cpu"], cpuCol);
-        const gpuAvg = resolveTemp(["gpuTempAvg", "gpuAvgTemp", "gpu_temp_avg", "gpuTemp", "gpu_temp", "gpu"], gpuCol);
-        const ddrAvg = resolveTemp(["ddrTempAvg", "ddrAvgTemp", "ddr_temp_avg", "ddrTemp", "ddr_temp", "ddr", "ramTempAvg", "memTempAvg"], ddrCol);
-        const batAvg = resolveTemp(["batteryTempAvg", "batTempAvg", "battery_temp_avg", "bat_temp_avg", "batteryTemp", "batTemp", "bat_temp", "battery_temp"], batCol);
 
         const p1Low = percentile(state.fpsList, 1);
         const p5Low = percentile(state.fpsList, 5);
@@ -1308,11 +1359,10 @@
 
         state.metrics = {
           fpsAvg, fpsMin, fpsMax, jank, bigJank, powerAvg,
-          socAvg, cpuAvg, gpuAvg, ddrAvg, batAvg,
-          p1Low, p5Low, stdDev, smoothness
+          batteryTempMax, p1Low, p5Low, stdDev, smoothness
         };
 
-        renderAppIcon(session, summary);
+        renderAppIcon(session, summary, state.rawData);
         $("title").textContent = session.appName || "Untitled Session";
         $("versionBadge").textContent = formatVersionLabel(session, summary);
         const g = gradeSession(fpsAvg, jank, bigJank, state.targetFps);
@@ -1475,34 +1525,36 @@
         $("stabilityBlocks").innerHTML = stabCards.join("");
         $("stabilityNote").textContent = `Jank: ${isNum(m.jank) ? Math.round(m.jank) : "--"} · BigJank: ${isNum(m.bigJank) ? Math.round(m.bigJank) : "--"}`;
 
-        const tempList = [
-          { label: "SoC Avg Temp", tag: "SOC", val: m.socAvg, tone: "var(--rose)" },
-          { label: "CPU Avg Temp", tag: "CPU", val: m.cpuAvg, tone: "var(--amber)" },
-          { label: "GPU Avg Temp", tag: "GPU", val: m.gpuAvg, tone: "var(--violet)" },
-          { label: "DDR Avg Temp", tag: "DDR", val: m.ddrAvg, tone: "var(--cyan)" },
-          { label: "Battery Avg Temp", tag: "BAT", val: m.batAvg, tone: "var(--teal)" }
-        ];
+        const batMaxVal = m.batteryTempMax;
+        const batMaxTone = !isNum(batMaxVal)
+          ? "var(--teal)"
+          : (batMaxVal >= 43 ? "var(--rose)" : batMaxVal >= 39 ? "var(--amber)" : "var(--teal)");
+        const batMaxStatus = !isNum(batMaxVal)
+          ? "Not in payload"
+          : (batMaxVal >= 43 ? "Warm peak" : batMaxVal >= 39 ? "Moderate peak" : "Cool peak");
 
-        const availableTemps = tempList.filter((t) => isNum(t.val));
-        const maxTemp = availableTemps.length ? Math.max(...availableTemps.map((t) => t.val)) : null;
+        $("tempBlocks").innerHTML = [
+          blockCard(
+            "Battery Max Temp",
+            "BAT MAX",
+            isNum(batMaxVal) ? batMaxVal.toFixed(1) : "--",
+            isNum(batMaxVal) ? "°C" : "",
+            batMaxTone,
+            batMaxStatus
+          ),
+          blockCard(
+            "Thermal Status",
+            "THERMAL",
+            isNum(batMaxVal) ? `${batMaxVal.toFixed(1)} °C` : "--",
+            "",
+            "var(--cyan)",
+            isNum(batMaxVal) ? "Peak battery reading" : "No battery max in payload"
+          )
+        ].join("");
 
-        $("tempBlocks").innerHTML = tempList.map((t) => {
-          const note = !isNum(t.val)
-            ? "Not in payload"
-            : (t.val === maxTemp && availableTemps.length > 1 ? "Hottest rail" : "Session average");
-          return blockCard(
-            t.label,
-            t.tag,
-            isNum(t.val) ? t.val.toFixed(1) : "--",
-            isNum(t.val) ? "°C" : "",
-            t.tone,
-            note
-          );
-        }).join("");
-
-        $("tempCoverageNote").textContent = availableTemps.length
-          ? `${availableTemps.length}/5 rails reported`
-          : "No thermal rails reported";
+        $("tempCoverageNote").textContent = isNum(batMaxVal)
+          ? `Peak ${batMaxVal.toFixed(1)} °C`
+          : "Battery max not reported";
       }
 
       function updateTarget() {
@@ -1524,7 +1576,6 @@
         $("targetDetail").textContent = `≥${cutoff.toFixed(0)} FPS: ${hits}/${state.fpsList.length} (${pct.toFixed(1)}%)`;
       }
 
-      // Every 10 FPS step: 1-10, 11-20, 21-30 ... 111-120, 121-130 ... 161+
       function renderBuckets() {
         const list = state.fpsList;
         if (!list.length) {
@@ -1582,16 +1633,15 @@
           : `<span class="empty-msg">No field names list provided.</span>`;
 
         const skipSession = new Set([
-          "appName", "pkg", "version", "versionName", "versionCode", "appVersionName", "appVersionCode",
-          "time", "durationMs", "device", "summary", "icon", "appIcon", "iconBase64", "iconUrl"
+          "appName", "pkg", "packageName", "version", "versionName", "versionCode", "appVersionName", "appVersionCode",
+          "time", "durationMs", "device", "summary",
+          "icon", "appIcon", "app_icon", "iconBase64", "icon_base64", "iconData", "icon_data", "iconUrl", "icon_url", "pkgIcon"
         ]);
         const skipSummary = new Set([
           "fpsAvg", "fpsMin", "fpsMax", "jank", "bigJank", "powerAvg", "durationMs", "versionName", "versionCode",
-          "socTempAvg", "socAvgTemp", "soc_temp_avg", "socTemp", "soc_temp",
-          "cpuTempAvg", "cpuAvgTemp", "cpu_temp_avg", "cpuTemp", "cpu_temp",
-          "gpuTempAvg", "gpuAvgTemp", "gpu_temp_avg", "gpuTemp", "gpu_temp",
-          "ddrTempAvg", "ddrAvgTemp", "ddr_temp_avg", "ddrTemp", "ddr_temp",
-          "batteryTempAvg", "batTempAvg", "battery_temp_avg", "bat_temp_avg", "batteryTemp", "batTemp", "bat_temp"
+          "batteryTempMax", "batTempMax", "battery_temp_max", "bat_temp_max",
+          "maxBatteryTemp", "maxBatTemp", "max_battery_temp", "max_bat_temp",
+          "icon", "appIcon", "iconBase64"
         ]);
 
         const entries = [];
@@ -1674,7 +1724,7 @@
             ["MAX FPS", isNum(m.fpsMax) ? m.fpsMax.toFixed(1) : "--"],
             ["1% LOW", isNum(m.p1Low) ? m.p1Low.toFixed(1) : "--"],
             ["5% LOW", isNum(m.p5Low) ? m.p5Low.toFixed(1) : "--"],
-            ["TARGET", `${state.targetFps} FPS`]
+            ["BAT MAX", isNum(m.batteryTempMax) ? `${m.batteryTempMax.toFixed(1)}°C` : "--"]
           ];
           $("inspectorStrip").innerHTML = summaryCells.map(([k, v]) => `
             <div class="insp-cell">
@@ -1700,21 +1750,11 @@
           ["VS AVG", diffAvg !== null ? `${diffAvg >= 0 ? "+" : ""}${diffAvg.toFixed(1)}` : "--"]
         ];
 
-        const extraCols = [
-          ["POWER", state.colMap.powerCol, "W", normalizePower, 2],
-          ["SOC TEMP", state.colMap.socCol, "°C", normalizeTemp, 1],
-          ["CPU TEMP", state.colMap.cpuCol, "°C", normalizeTemp, 1],
-          ["GPU TEMP", state.colMap.gpuCol, "°C", normalizeTemp, 1],
-          ["DDR TEMP", state.colMap.ddrCol, "°C", normalizeTemp, 1],
-          ["BAT TEMP", state.colMap.batCol, "°C", normalizeTemp, 1]
-        ];
+        const pwrVal = getRowVal(idx, state.colMap.powerCol, normalizePower);
+        if (pwrVal !== null) cells.push(["POWER", `${pwrVal.toFixed(2)}W`]);
 
-        for (const [label, col, unit, normFn, digits] of extraCols) {
-          const v = getRowVal(idx, col, normFn);
-          if (v !== null) {
-            cells.push([label, `${v.toFixed(digits)}${unit}`]);
-          }
-        }
+        const batVal = getRowVal(idx, state.colMap.batMaxCol, normalizeTemp);
+        if (batVal !== null) cells.push(["BAT TEMP", `${batVal.toFixed(1)}°C`]);
 
         $("inspectorStrip").innerHTML = cells.map(([k, v]) => `
           <div class="insp-cell">
