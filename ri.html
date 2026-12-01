@@ -45,7 +45,7 @@
       --bg-mesh:
         radial-gradient(ellipse 85% 55% at 12% -8%, rgba(56, 189, 248, 0.16), transparent 62%),
         radial-gradient(ellipse 75% 50% at 90% 2%, rgba(168, 85, 247, 0.15), transparent 60%),
-        radial-gradient(ellipse 70% 55% at 50% 108%, rgba(45, 212, 191, 0.10), transparent 65%);
+        radial-gradient(ellipse 70% 50% at 50% 108%, rgba(45, 212, 191, 0.10), transparent 65%);
       --glass: rgba(12, 18, 32, 0.82);
       --glass-strong: rgba(17, 25, 44, 0.96);
       --well: rgba(6, 10, 20, 0.86);
@@ -112,11 +112,45 @@
       box-shadow: var(--shadow-card);
     }
 
+    /* Header with App Icon + Version + Device Date */
     .hero-top {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .hero-brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .app-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      border: 1px solid var(--line-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 17px;
+      font-weight: 800;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.45);
+    }
+
+    .app-icon-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .hero-left {
@@ -128,17 +162,17 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 7px;
-      margin-bottom: 7px;
+      gap: 6px;
+      margin-bottom: 6px;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 3.5px 9px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -159,10 +193,21 @@
     .pill.grade-b { background: var(--amber-soft); color: var(--amber); }
     .pill.grade-c { background: var(--rose-soft); color: var(--rose); }
 
+    .ver-pill {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid rgba(13, 148, 136, 0.22);
+    }
+
     .source-tag {
       font-family: var(--mono);
       font-size: 10.5px;
-      padding: 3px 9px;
+      padding: 3.5px 9px;
       border-radius: 999px;
       background: var(--well);
       color: var(--muted);
@@ -171,7 +216,7 @@
 
     h1 {
       margin: 0;
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.025em;
       line-height: 1.2;
@@ -192,6 +237,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      flex-shrink: 0;
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
 
@@ -204,7 +250,7 @@
     }
 
     .meta-strip {
-      margin-top: 9px;
+      margin-top: 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -253,6 +299,7 @@
       border: 1px solid rgba(217, 119, 6, 0.25);
     }
 
+    /* Section Headers & Sub-blocks */
     .sec-head {
       display: flex;
       align-items: center;
@@ -458,6 +505,7 @@
       color: var(--muted);
     }
 
+    /* Classic Precision Timeline Chart */
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -483,15 +531,16 @@
 
     .chart-box {
       position: relative;
-      border-radius: 15px;
+      border-radius: 16px;
       background: var(--well);
-      border: 1px solid var(--line);
+      border: 1px solid var(--line-strong);
       padding: 10px 8px 6px;
+      overflow: hidden;
     }
 
     canvas#fpsChart {
       width: 100%;
-      height: 225px;
+      height: 236px;
       display: block;
       touch-action: none;
       cursor: crosshair;
@@ -539,7 +588,7 @@
     .inspector-strip {
       margin-top: 8px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: 7px;
     }
 
@@ -704,17 +753,24 @@
 </head>
 <body>
   <div class="shell">
+    <!-- Session Overview with Icon, Version & Device Date -->
     <header class="card">
       <div class="hero-top">
-        <div class="hero-left">
-          <div class="eyebrow-row">
-            <span class="pill grade-a" id="gradePill">
-              <span class="dot"></span>
-              <span id="gradeText">TELEMETRY</span>
-            </span>
-            <span class="source-tag" id="sourceTag">SessionBridge</span>
+        <div class="hero-brand">
+          <div class="app-icon-box" id="appIconBox" aria-hidden="true">
+            <span id="appMonogram">FPS</span>
           </div>
-          <h1 id="title">Loading session...</h1>
+          <div class="hero-left">
+            <div class="eyebrow-row">
+              <span class="pill grade-a" id="gradePill">
+                <span class="dot"></span>
+                <span id="gradeText">TELEMETRY</span>
+              </span>
+              <span class="ver-pill" id="versionBadge">v--</span>
+              <span class="source-tag" id="sourceTag">SessionBridge</span>
+            </div>
+            <h1 id="title">Loading session...</h1>
+          </div>
         </div>
         <button class="btn" id="themeBtn" type="button" title="Toggle light or dark theme">
           <span id="themeIcon">◐</span>
@@ -731,6 +787,7 @@
       <div class="banner err" id="errBanner"></div>
     </header>
 
+    <!-- Core Performance Metrics in Organized Blocks -->
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">Core Performance Metrics</div>
@@ -782,9 +839,10 @@
       </div>
     </section>
 
+    <!-- Classic Precision Timeline Chart & Sample Inspector -->
     <section class="card">
       <div class="sec-head">
-        <div class="sec-title">Interactive FPS Timeline</div>
+        <div class="sec-title">FPS Timeline</div>
         <div class="legend">
           <span class="legend-item"><i class="swatch" style="background: var(--blue);"></i>FPS</span>
           <span class="legend-item"><i class="swatch" style="background: var(--teal);"></i>AVG</span>
@@ -811,6 +869,7 @@
       <div class="inspector-strip" id="inspectorStrip"></div>
     </section>
 
+    <!-- FPS Distribution -->
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">FPS Distribution</div>
@@ -819,6 +878,7 @@
       <div class="bucket-list" id="bucketList"></div>
     </section>
 
+    <!-- Recorded Columns & Extra Fields -->
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">Recorded Columns &amp; Additional Fields</div>
@@ -828,6 +888,7 @@
       <div class="kv-grid" id="extraGrid"></div>
     </section>
 
+    <!-- Sample Table -->
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">Sample Breakdown</div>
@@ -880,22 +941,20 @@
         return null;
       }
 
-      // Normalize raw thermal values that arrive in millidegrees (e.g. 57000 or 63548 -> 57.0 or 63.5)
+      // Strictly normalize temperatures into realistic °C; discard out-of-range raw counters (like 6354.8)
       function normalizeTemp(val, fieldHint = "") {
         const n = toNum(val);
         if (n === null) return null;
         let t = n;
-        if (/mdeg|millideg|m_c\b/i.test(fieldHint) || Math.abs(t) > 250) {
+        if (/mdeg|millideg|m_c\b/i.test(fieldHint) || (Math.abs(t) >= 1000 && Math.abs(t) <= 135000)) {
           t = t / 1000;
         } else if (Math.abs(t) > 135 && Math.abs(t) <= 250) {
-          // Some drivers report tenths of a degree (e.g., 425 -> 42.5)
           t = t / 10;
         }
         if (t < -25 || t > 130) return null;
         return t;
       }
 
-      // Normalize power values that arrive in mW or uW
       function normalizePower(val, fieldHint = "") {
         const n = toNum(val);
         if (n === null) return null;
@@ -907,6 +966,87 @@
         }
         if (p < 0 || p > 120) return null;
         return p;
+      }
+
+      function formatExactDeviceDate(inputVal) {
+        let dt = new Date();
+        if (inputVal !== undefined && inputVal !== null && inputVal !== "") {
+          const num = toNum(inputVal);
+          const candidate = num !== null ? new Date(num < 1e12 ? num * 1000 : num) : new Date(inputVal);
+          if (!Number.isNaN(candidate.getTime())) {
+            dt = candidate;
+          }
+        }
+        try {
+          return new Intl.DateTimeFormat(undefined, {
+            weekday: "short",
+            year: "numeric",
+            month: "short",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            timeZoneName: "short"
+          }).format(dt);
+        } catch (e) {
+          return dt.toLocaleString();
+        }
+      }
+
+      function resolveAppIconSrc(session, summary) {
+        const candidates = [
+          session?.icon,
+          session?.appIcon,
+          session?.iconBase64,
+          session?.iconUrl,
+          summary?.icon,
+          summary?.appIcon
+        ];
+        if (typeof SessionBridge !== "undefined") {
+          for (const fnName of ["getAppIcon", "getIconBase64", "getSessionIcon"]) {
+            if (typeof SessionBridge[fnName] === "function") {
+              try {
+                candidates.unshift(SessionBridge[fnName]());
+              } catch (e) {}
+            }
+          }
+        }
+        for (const c of candidates) {
+          if (typeof c === "string" && c.trim() !== "") {
+            const s = c.trim();
+            if (s.startsWith("data:image/") || s.startsWith("http://") || s.startsWith("https://") || s.startsWith("file://")) {
+              return s;
+            }
+            if (/^[A-Za-z0-9+/=]{40,}$/.test(s.replace(/\s+/g, ""))) {
+              return `data:image/png;base64,${s.replace(/\s+/g, "")}`;
+            }
+          }
+        }
+        return null;
+      }
+
+      function renderAppIcon(session, summary) {
+        const box = $("appIconBox");
+        const name = String(session?.appName || session?.pkg || "FPS").trim();
+        const initials = name
+          .split(/[\s._-]+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((w) => w[0].toUpperCase())
+          .join("") || "FPS";
+
+        const iconSrc = resolveAppIconSrc(session, summary);
+        if (iconSrc) {
+          box.innerHTML = `<img src="${escapeHtml(iconSrc)}" alt="${escapeHtml(name)} icon" />`;
+          const img = box.querySelector("img");
+          if (img) {
+            img.addEventListener("error", () => {
+              box.innerHTML = `<span id="appMonogram">${escapeHtml(initials)}</span>`;
+            });
+          }
+        } else {
+          box.innerHTML = `<span id="appMonogram">${escapeHtml(initials)}</span>`;
+        }
       }
 
       function setDark(isDark) {
@@ -937,24 +1077,24 @@
         let sumPower = 0, sumSoc = 0, sumCpu = 0, sumGpu = 0, sumDdr = 0, sumBat = 0;
 
         for (let i = 0; i < total; i++) {
-          const wave = Math.sin((i + seed * 7) * 0.12) * 3.2;
-          const jitter = Math.cos((i + seed * 3) * 0.38) * 1.4;
+          const wave = Math.sin((i + seed * 7) * 0.12) * 3.0;
+          const jitter = Math.cos((i + seed * 3) * 0.38) * 1.3;
           let drop = 0;
           if ((i + seed) % 37 === 0) {
-            drop = -18;
+            drop = -17;
             bigJank += 1;
           } else if ((i + seed) % 19 === 0) {
-            drop = -8;
+            drop = -7;
             jank += 1;
           }
-          const fps = Math.max(30, Math.min(125, 119.2 + wave + jitter + drop));
+          const fps = Math.max(30, Math.min(125, 119.3 + wave + jitter + drop));
           const frameMs = +(1000 / fps).toFixed(2);
-          const powerW = +(3.85 + Math.sin(i * 0.08 + seed) * 0.45 + (drop < 0 ? 0.3 : 0)).toFixed(2);
-          const socTemp = +(41.5 + (i / total) * 4.8 + Math.sin(i * 0.15) * 0.35).toFixed(1);
-          const cpuTemp = +(55.2 + (i / total) * 3.6 + Math.cos(i * 0.17) * 0.4).toFixed(1);
-          const gpuTemp = +(43.1 + (i / total) * 4.5 + Math.sin(i * 0.12 + 1) * 0.35).toFixed(1);
-          const ddrTemp = +(40.2 + (i / total) * 3.1 + Math.cos(i * 0.1) * 0.25).toFixed(1);
-          const batTemp = +(36.4 + (i / total) * 2.9 + Math.sin(i * 0.09) * 0.2).toFixed(1);
+          const powerW = +(3.8 + Math.sin(i * 0.08 + seed) * 0.4 + (drop < 0 ? 0.25 : 0)).toFixed(2);
+          const socTemp = +(41.5 + (i / total) * 4.5 + Math.sin(i * 0.15) * 0.3).toFixed(1);
+          const cpuTemp = +(56.0 + (i / total) * 2.4 + Math.cos(i * 0.17) * 0.35).toFixed(1);
+          const gpuTemp = +(43.0 + (i / total) * 4.2 + Math.sin(i * 0.12 + 1) * 0.3).toFixed(1);
+          const ddrTemp = +(39.8 + (i / total) * 2.8 + Math.cos(i * 0.1) * 0.2).toFixed(1);
+          const batTemp = +(36.2 + (i / total) * 2.6 + Math.sin(i * 0.09) * 0.2).toFixed(1);
 
           sumFps += fps;
           if (fps < minFps) minFps = fps;
@@ -973,10 +1113,11 @@
           session: {
             appName: "Telemetry Session",
             pkg: "com.example.session",
-            version: "4.0.2 (402)",
-            time: Date.now() - 210000,
+            versionName: "4.0.2",
+            versionCode: "402",
+            time: Date.now(),
             durationMs: total * 1000,
-            device: "Preview Profile",
+            device: "Device Telemetry",
             summary: {
               fpsAvg: +(sumFps / total).toFixed(1),
               fpsMin: +minFps.toFixed(1),
@@ -1069,6 +1210,19 @@
         return mins > 0 ? `${mins}m ${rem}s` : `${rem}s`;
       }
 
+      function formatVersionLabel(session, summary) {
+        const vName = session?.versionName ?? session?.appVersionName ?? session?.version ?? summary?.versionName ?? "";
+        const vCode = session?.versionCode ?? session?.appVersionCode ?? summary?.versionCode ?? "";
+        const cleanName = String(vName ?? "").trim();
+        const cleanCode = String(vCode ?? "").trim();
+        if (cleanName && cleanCode && cleanName !== cleanCode) {
+          return `v${cleanName.replace(/^v/i, "")} (${cleanCode})`;
+        }
+        if (cleanName) return `v${cleanName.replace(/^v/i, "")}`;
+        if (cleanCode) return `code ${cleanCode}`;
+        return "v--";
+      }
+
       function syncTargetButtons() {
         document.querySelectorAll("#targetPills .seg-btn").forEach((btn) => {
           btn.classList.toggle("active", Number(btn.dataset.fps) === state.targetFps);
@@ -1089,7 +1243,7 @@
         const fpsCol = findColIndex(fields, ["fps", "FPS", "real_fps", "avg_fps"], [/\bfps\b/i]);
         const frameMsCol = findColIndex(fields, ["frame_ms", "frametime", "frame_time", "ft_ms", "ms"], [/frame.?ms|frametime/i]);
         const powerCol = findColIndex(fields, ["power_w", "power", "avg_power", "mw", "power_mw", "pwr"], [/power|\bpwr\b|\bmw\b/i]);
-        const socCol = findColIndex(fields, ["soc_temp", "soc", "soc_avg_temp", "temp_soc"], [/soc.*temp|temp.*soc|\bsoc\b/i]);
+        const socCol = findColIndex(fields, ["soc_temp", "soc", "soc_avg_temp", "temp_soc", "board_temp", "skin_temp"], [/soc.*temp|temp.*soc|\bsoc\b|board|skin/i]);
         const cpuCol = findColIndex(fields, ["cpu_temp", "cpu", "cpu_avg_temp", "temp_cpu"], [/cpu.*temp|temp.*cpu|\bcpu\b/i]);
         const gpuCol = findColIndex(fields, ["gpu_temp", "gpu", "gpu_avg_temp", "temp_gpu"], [/gpu.*temp|temp.*gpu|\bgpu\b/i]);
         const ddrCol = findColIndex(fields, ["ddr_temp", "ddr", "ram_temp", "mem_temp", "temp_ddr"], [/ddr|ram.*temp|mem.*temp/i]);
@@ -1129,7 +1283,7 @@
           return avgNormalizedColumn(rows, fields, colIdx, normalizeTemp);
         }
 
-        const socAvg = resolveTemp(["socTempAvg", "socAvgTemp", "soc_temp_avg", "socTemp", "soc_temp", "soc"], socCol);
+        const socAvg = resolveTemp(["socTempAvg", "socAvgTemp", "soc_temp_avg", "socTemp", "soc_temp", "soc", "boardTempAvg", "skinTempAvg"], socCol);
         const cpuAvg = resolveTemp(["cpuTempAvg", "cpuAvgTemp", "cpu_temp_avg", "cpuTemp", "cpu_temp", "cpu"], cpuCol);
         const gpuAvg = resolveTemp(["gpuTempAvg", "gpuAvgTemp", "gpu_temp_avg", "gpuTemp", "gpu_temp", "gpu"], gpuCol);
         const ddrAvg = resolveTemp(["ddrTempAvg", "ddrAvgTemp", "ddr_temp_avg", "ddrTemp", "ddr_temp", "ddr", "ramTempAvg", "memTempAvg"], ddrCol);
@@ -1165,7 +1319,10 @@
           p1Low, p5Low, stdDev, smoothness
         };
 
+        // Header: App Icon, Title, Version Name, Source, Exact Device Date
+        renderAppIcon(session, summary);
         $("title").textContent = session.appName || "Untitled Session";
+        $("versionBadge").textContent = formatVersionLabel(session, summary);
         const g = gradeSession(fpsAvg, jank, bigJank, state.targetFps);
         $("gradePill").className = `pill ${g.cls}`;
         $("gradeText").textContent = g.label;
@@ -1176,19 +1333,13 @@
           toNum(summary.durationMs) ??
           (state.fpsList.length ? state.fpsList.length * 1000 : null)
         );
+        const exactDateStr = formatExactDeviceDate(session.time ?? summary.time);
 
         const chips = [];
         if (session.pkg) chips.push(`<span class="chip">${escapeHtml(session.pkg)}</span>`);
-        if (session.version !== undefined && session.version !== null && session.version !== "") {
-          chips.push(`<span class="chip">v${escapeHtml(session.version)}</span>`);
-        }
+        chips.push(`<span class="chip">${escapeHtml(exactDateStr)}</span>`);
         if (session.device) chips.push(`<span class="chip">${escapeHtml(session.device)}</span>`);
         if (durationStr) chips.push(`<span class="chip">Duration ${escapeHtml(durationStr)}</span>`);
-        if (session.time !== undefined && session.time !== null && session.time !== "") {
-          const dt = new Date(session.time);
-          const timeLabel = Number.isNaN(dt.getTime()) ? String(session.time) : dt.toLocaleString();
-          chips.push(`<span class="chip">${escapeHtml(timeLabel)}</span>`);
-        }
         $("metaStrip").innerHTML = chips.join("");
 
         $("sessionMetaSub").textContent = state.fpsList.length
@@ -1312,7 +1463,7 @@
             isNum(m.powerAvg) ? m.powerAvg.toFixed(2) : "--",
             isNum(m.powerAvg) ? "W" : "",
             "var(--violet)",
-            isNum(m.powerAvg) ? (m.powerAvg === 0 ? "Zero/unreported rail" : "Average draw") : "No power rail"
+            isNum(m.powerAvg) ? (m.powerAvg === 0 ? "0.00 W rail" : "Average draw") : "Not in payload"
           ),
           blockCard(
             "FPS / Watt", "EFF",
@@ -1345,7 +1496,7 @@
 
         $("tempBlocks").innerHTML = tempList.map((t) => {
           const note = !isNum(t.val)
-            ? "Not in telemetry"
+            ? "Not in payload"
             : (t.val === maxTemp && availableTemps.length > 1 ? "Hottest rail" : "Session average");
           return blockCard(
             t.label,
@@ -1420,9 +1571,12 @@
           ? state.fields.map((f, i) => `<span class="field-pill">[${i}] ${escapeHtml(f)}</span>`).join("")
           : `<span class="empty-msg">No field names list provided.</span>`;
 
-        const skipSession = new Set(["appName", "pkg", "version", "time", "durationMs", "device", "summary"]);
+        const skipSession = new Set([
+          "appName", "pkg", "version", "versionName", "versionCode", "appVersionName", "appVersionCode",
+          "time", "durationMs", "device", "summary", "icon", "appIcon", "iconBase64", "iconUrl"
+        ]);
         const skipSummary = new Set([
-          "fpsAvg", "fpsMin", "fpsMax", "jank", "bigJank", "powerAvg", "durationMs",
+          "fpsAvg", "fpsMin", "fpsMax", "jank", "bigJank", "powerAvg", "durationMs", "versionName", "versionCode",
           "socTempAvg", "socAvgTemp", "soc_temp_avg", "socTemp", "soc_temp",
           "cpuTempAvg", "cpuAvgTemp", "cpu_temp_avg", "cpuTemp", "cpu_temp",
           "gpuTempAvg", "gpuAvgTemp", "gpu_temp_avg", "gpuTemp", "gpu_temp",
@@ -1577,7 +1731,7 @@
         const canvas = $("fpsChart");
         const dpr = window.devicePixelRatio || 1;
         const cssW = canvas.clientWidth || 320;
-        const cssH = canvas.clientHeight || 225;
+        const cssH = canvas.clientHeight || 236;
 
         canvas.width = Math.round(cssW * dpr);
         canvas.height = Math.round(cssH * dpr);
@@ -1592,6 +1746,7 @@
         const cAmber = cssVar("--amber") || "#fbbf24";
         const cMuted = cssVar("--muted") || "#94a3b8";
         const cLine = cssVar("--line") || "rgba(148,163,184,0.16)";
+        const cStrong = cssVar("--glass-strong") || "#ffffff";
 
         const vals = state.fpsList;
         if (!vals.length) {
@@ -1607,10 +1762,10 @@
           : vals.reduce((a, b) => a + b, 0) / vals.length;
         const minVal = isNum(state.metrics.fpsMin) ? state.metrics.fpsMin : Math.min(...vals);
 
-        const padL = 36;
-        const padR = 10;
-        const padT = 12;
-        const padB = 20;
+        const padL = 38;
+        const padR = 12;
+        const padT = 16;
+        const padB = 22;
         const plotW = Math.max(cssW - padL - padR, 20);
         const plotH = Math.max(cssH - padT - padB, 20);
 
@@ -1627,13 +1782,14 @@
           return padT + plotH - ((clamped - minY) / Math.max(maxY - minY, 1)) * plotH;
         }
 
+        // Classic horizontal & vertical grid
         ctx.font = `10px ${cssVar("--mono") || "monospace"}`;
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
         const steps = 4;
         for (let i = 0; i <= steps; i++) {
           const v = minY + ((maxY - minY) / steps) * i;
-          const gy = yAt(v);
+          const gy = Math.round(yAt(v)) + 0.5;
           ctx.strokeStyle = cLine;
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -1642,23 +1798,38 @@
           ctx.stroke();
 
           ctx.fillStyle = cMuted;
-          ctx.fillText(String(Math.round(v)), padL - 6, gy);
+          ctx.fillText(String(Math.round(v)), padL - 7, gy);
         }
 
+        // Subtle vertical ticks
+        const vTicks = Math.min(6, Math.max(2, vals.length - 1));
+        for (let t = 1; t < vTicks; t++) {
+          const vx = Math.round(padL + (plotW / vTicks) * t) + 0.5;
+          ctx.strokeStyle = cLine;
+          ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.moveTo(vx, padT);
+          ctx.lineTo(vx, padT + plotH);
+          ctx.stroke();
+        }
+
+        // X axis labels
         ctx.textBaseline = "top";
         ctx.fillStyle = cMuted;
         ctx.textAlign = "left";
-        ctx.fillText("#1", padL, padT + plotH + 5);
+        ctx.fillText("#1", padL, padT + plotH + 6);
         if (vals.length > 2) {
           ctx.textAlign = "center";
-          ctx.fillText(`#${Math.ceil(vals.length / 2)}`, padL + plotW / 2, padT + plotH + 5);
+          ctx.fillText(`#${Math.ceil(vals.length / 2)}`, padL + plotW / 2, padT + plotH + 6);
         }
         ctx.textAlign = "right";
-        ctx.fillText(`#${vals.length}`, padL + plotW, padT + plotH + 5);
+        ctx.fillText(`#${vals.length}`, padL + plotW, padT + plotH + 6);
 
+        // Smooth area fill
         const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-        grad.addColorStop(0, cBlue + "45");
-        grad.addColorStop(1, cBlue + "03");
+        grad.addColorStop(0, cBlue + "48");
+        grad.addColorStop(0.75, cBlue + "14");
+        grad.addColorStop(1, cBlue + "02");
 
         ctx.beginPath();
         vals.forEach((v, i) => {
@@ -1673,25 +1844,33 @@
         ctx.fillStyle = grad;
         ctx.fill();
 
-        function refLine(val, color, dash) {
+        // Reference lines with right-aligned micro tags
+        function refLine(val, tag, color, dash) {
           if (!isNum(val)) return;
           const y = yAt(val);
           if (y < padT || y > padT + plotH) return;
           ctx.save();
           ctx.setLineDash(dash);
           ctx.strokeStyle = color;
-          ctx.lineWidth = 1.1;
+          ctx.lineWidth = 1.15;
           ctx.beginPath();
           ctx.moveTo(padL, y);
           ctx.lineTo(padL + plotW, y);
           ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = `9px ${cssVar("--mono") || "monospace"}`;
+          ctx.textAlign = "right";
+          ctx.textBaseline = "bottom";
+          ctx.fillStyle = color;
+          ctx.fillText(`${tag} ${val.toFixed(0)}`, padL + plotW - 2, y - 2);
           ctx.restore();
         }
 
-        refLine(state.targetFps, cAmber, [3, 4]);
-        refLine(avgVal, cTeal, [5, 3]);
-        refLine(minVal, cRose, [2, 4]);
+        refLine(state.targetFps, "TGT", cAmber, [3, 4]);
+        refLine(avgVal, "AVG", cTeal, [5, 3]);
+        refLine(minVal, "MIN", cRose, [2, 4]);
 
+        // Classic crisp FPS trace
         ctx.strokeStyle = cBlue;
         ctx.lineWidth = 2.2;
         ctx.lineJoin = "round";
@@ -1705,9 +1884,11 @@
         });
         ctx.stroke();
 
+        // Active crosshair & floating callout
         if (isNum(highlightIdx) && highlightIdx >= 0 && highlightIdx < vals.length) {
           const hx = xAt(highlightIdx);
           const hy = yAt(vals[highlightIdx]);
+          const calloutText = `#${highlightIdx + 1}: ${vals[highlightIdx].toFixed(1)} FPS`;
 
           ctx.save();
           ctx.strokeStyle = cMuted;
@@ -1723,10 +1904,27 @@
           ctx.beginPath();
           ctx.arc(hx, hy, 4.8, 0, Math.PI * 2);
           ctx.fill();
-
-          ctx.strokeStyle = cssVar("--glass-strong") || "#ffffff";
+          ctx.strokeStyle = cStrong;
           ctx.lineWidth = 2;
           ctx.stroke();
+
+          ctx.font = `700 10px ${cssVar("--mono") || "monospace"}`;
+          const tw = ctx.measureText(calloutText).width + 12;
+          const bx = Math.max(padL, Math.min(padL + plotW - tw, hx - tw / 2));
+          const by = Math.max(2, hy - 24);
+
+          ctx.fillStyle = cStrong;
+          ctx.strokeStyle = cBlue;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, tw, 18, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = cBlue;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(calloutText, bx + 6, by + 9.5);
         }
       }
 
@@ -1734,8 +1932,8 @@
       function onChartPointer(e) {
         if (!state.fpsList.length) return;
         const rect = chartCanvas.getBoundingClientRect();
-        const padL = 36;
-        const padR = 10;
+        const padL = 38;
+        const padR = 12;
         const plotW = Math.max(rect.width - padL - padR, 1);
         const relX = Math.max(0, Math.min(plotW, e.clientX - rect.left - padL));
         const idx = state.fpsList.length > 1
