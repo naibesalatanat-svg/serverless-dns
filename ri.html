@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FPS Session Telemetry</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --bg-grad: radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.12), transparent 42%),
+                 radial-gradient(circle at 88% 8%, rgba(13, 148, 136, 0.10), transparent 38%);
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-strong: #ffffff;
+      --surface-code: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: rgba(15, 23, 42, 0.09);
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --teal: #0d9488;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    body.dark {
+      --bg: #090d16;
+      --bg-grad: radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.14), transparent 44%),
+                 radial-gradient(circle at 85% 6%, rgba(168, 85, 247, 0.12), transparent 40%);
+      --surface: rgba(17, 24, 39, 0.84);
+      --surface-strong: #111827;
+      --surface-code: #070b12;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(248, 250, 252, 0.10);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --teal: #2dd4bf;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 48px 14px 28px;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .meta-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.97);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .kpi {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .kpi::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 3px;
+      background: var(--tone, var(--accent));
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-value {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--tone, var(--ink));
+      line-height: 1.15;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      position: relative;
+      border-radius: 12px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      padding: 8px;
+    }
+
+    canvas#fpsChart {
+      width: 100%;
+      height: 185px;
+      display: block;
+      touch-action: none;
+    }
+
+    .tooltip {
+      margin-top: 8px;
+      min-height: 20px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    pre#raw {
+      margin: 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 45vh;
+      overflow: auto;
+    }
+
+    .error-banner {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      background: rgba(225, 29, 72, 0.12);
+      color: var(--rose);
+      border: 1px solid rgba(225, 29, 72, 0.28);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="panel">
+      <div class="header-top">
+        <div>
+          <div class="badge">Session Report</div>
+          <h1 id="title">加载中…</h1>
+        </div>
+        <button class="btn-ghost" id="themeToggle" type="button" title="切换明暗主题">Theme</button>
+      </div>
+      <div class="meta-row" id="subtitle"></div>
+      <div class="error-banner" id="errorBox"></div>
+    </section>
+
+    <section class="panel">
+      <div class="kpi-grid" id="stats"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <div class="section-title">FPS 时间线</div>
+        <div class="legend">
+          <span><i class="dot" style="background: var(--accent);"></i>FPS</span>
+          <span><i class="dot" style="background: var(--teal);"></i>AVG</span>
+          <span><i class="dot" style="background: var(--rose);"></i>MIN</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="fpsChart"></canvas>
+      </div>
+      <div class="tooltip" id="chartInfo">
+        <span id="hoverReadout">拖动或悬停图表查看单帧采样</span>
+        <span id="sampleCount"></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <div class="section-title">原始数据 (SessionBridge.getSessionJson())</div>
+        <button class="btn-ghost" id="copyJsonBtn" type="button">复制 JSON</button>
+      </div>
+      <pre id="raw"></pre>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const titleEl = document.getElementById("title");
+      const subtitleEl = document.getElementById("subtitle");
+      const statsEl = document.getElementById("stats");
+      const rawEl = document.getElementById("raw");
+      const errorBox = document.getElementById("errorBox");
+      const themeToggle = document.getElementById("themeToggle");
+      const copyJsonBtn = document.getElementById("copyJsonBtn");
+      const hoverReadout = document.getElementById("hoverReadout");
+      const sampleCountEl = document.getElementById("sampleCount");
+
+      let currentData = null;
+      let fpsSeries = [];
+
+      function cssVar(name) {
+        return getComputedStyle(document.body).getPropertyValue(name).trim();
+      }
+
+      function setDark(isDark) {
+        document.body.classList.toggle("dark", Boolean(isDark));
+        themeToggle.textContent = document.body.classList.contains("dark") ? "Light UI" : "Dark UI";
+        if (currentData) {
+          drawFps(fpsSeries, currentData.session?.summary || {});
+        }
+      }
+
+      function fail(msg) {
+        titleEl.textContent = msg;
+        errorBox.textContent = msg;
+        errorBox.style.display = "block";
+      }
+
+      themeToggle.addEventListener("click", function () {
+        setDark(!document.body.classList.contains("dark"));
+      });
+
+      copyJsonBtn.addEventListener("click", function () {
+        const text = rawEl.textContent || "";
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            copyJsonBtn.textContent = "已复制";
+            setTimeout(function () { copyJsonBtn.textContent = "复制 JSON"; }, 1400);
+          }).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+
+        function fallbackCopy() {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            copyJsonBtn.textContent = "已复制";
+          } catch (e) {
+            copyJsonBtn.textContent = "复制失败";
+          }
+          document.body.removeChild(ta);
+          setTimeout(function () { copyJsonBtn.textContent = "复制 JSON"; }, 1400);
+        }
+      });
+
+      function render(data) {
+        currentData = data || {};
+        const s = currentData.session || {};
+        const summary = s.summary || {};
+
+        titleEl.textContent = s.appName || "未命名会话";
+
+        const metaItems = [
+          s.pkg ? `<span class="meta-chip">${escapeHtml(s.pkg)}</span>` : "",
+          s.version ? `<span class="meta-chip">v${escapeHtml(String(s.version))}</span>` : "",
+          s.time ? `<span>${escapeHtml(new Date(s.time).toLocaleString())}</span>` : ""
+        ].filter(Boolean);
+        subtitleEl.innerHTML = metaItems.join("");
+
+        const cards = [
+          { key: "fpsAvg", label: "FPS 平均", decimals: 1, tone: "var(--accent)", sub: "AVG" },
+          { key: "fpsMin", label: "FPS 最低", decimals: 1, tone: "var(--rose)", sub: "MIN" },
+          { key: "fpsMax", label: "FPS 最高", decimals: 1, tone: "var(--teal)", sub: "MAX" },
+          { key: "jank", label: "Jank", decimals: 0, tone: "var(--amber)", sub: "卡顿" },
+          { key: "bigJank", label: "BigJank", decimals: 0, tone: "var(--rose)", sub: "严重卡顿" },
+          { key: "powerAvg", label: "功耗 (W)", decimals: 2, tone: "var(--teal)", sub: "POWER" }
+        ];
+
+        statsEl.innerHTML = cards.map(function (c) {
+          const val = summary[c.key];
+          const formatted = typeof val === "number" && !Number.isNaN(val)
+            ? val.toFixed(c.decimals)
+            : "--";
+          return `
+            <div class="kpi" style="--tone: ${c.tone};">
+              <div class="kpi-label"><span>${c.label}</span><span>${c.sub}</span></div>
+              <div class="kpi-value">${formatted}</div>
+            </div>
+          `;
+        }).join("");
+
+        const fields = currentData.data && Array.isArray(currentData.data.fields) ? currentData.data.fields : [];
+        const rows = currentData.data && Array.isArray(currentData.data.rows) ? currentData.data.rows : [];
+        const fpsIndex = fields.indexOf("fps");
+        fpsSeries = fpsIndex >= 0
+          ? rows.map(function (row) {
+              const n = Number(row[fpsIndex]);
+              return Number.isFinite(n) ? n : 0;
+            })
+          : [];
+
+        sampleCountEl.textContent = fpsSeries.length ? `采样数: ${fpsSeries.length}` : "无 FPS 采样";
+        drawFps(fpsSeries, summary);
+
+        rawEl.textContent = JSON.stringify(currentData, null, 2);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function drawFps(values, summary, hoverIdx) {
+        const canvas = document.getElementById("fpsChart");
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.clientWidth || 300;
+        const h = canvas.clientHeight || 185;
+
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const accent = cssVar("--accent") || "#38bdf8";
+        const teal = cssVar("--teal") || "#2dd4bf";
+        const rose = cssVar("--rose") || "#fb7185";
+        const muted = cssVar("--muted") || "#94a3b8";
+        const border = cssVar("--border") || "rgba(148,163,184,0.2)";
+
+        // Subtle horizontal grid lines
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        for (let g = 1; g <= 3; g++) {
+          const gy = Math.round((h / 4) * g) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+          ctx.stroke();
+        }
+
+        if (!values || !values.length) {
+          ctx.fillStyle = muted;
+          ctx.font = "12px " + (cssVar("--font-sans") || "sans-serif");
+          ctx.textAlign = "center";
+          ctx.fillText("暂无 FPS 数据", w / 2, h / 2 + 4);
+          return;
+        }
+
+        const padTop = 10;
+        const padBottom = 10;
+        const plotH = Math.max(h - padTop - padBottom, 20);
+        const maxVal = Math.max(
+          ...values,
+          typeof summary.fpsMax === "number" ? summary.fpsMax : 0,
+          1
+        );
+
+        function yFor(v) {
+          const ratio = Math.max(0, Math.min(1, v / maxVal));
+          return padTop + plotH - ratio * plotH;
+        }
+
+        const stepX = values.length > 1 ? w / (values.length - 1) : 0;
+
+        // Area fill under FPS curve
+        const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+        grad.addColorStop(0, accent + "44");
+        grad.addColorStop(1, accent + "03");
+
+        ctx.beginPath();
+        values.forEach(function (v, i) {
+          const x = values.length > 1 ? i * stepX : w / 2;
+          const y = yFor(v);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        const lastX = values.length > 1 ? (values.length - 1) * stepX : w;
+        ctx.lineTo(lastX, padTop + plotH);
+        ctx.lineTo(values.length > 1 ? 0 : w / 2, padTop + plotH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Average & Min dashed reference lines if present
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        if (typeof summary.fpsAvg === "number" && !Number.isNaN(summary.fpsAvg)) {
+          const ay = yFor(summary.fpsAvg);
+          ctx.strokeStyle = teal;
+          ctx.beginPath();
+          ctx.moveTo(0, ay);
+          ctx.lineTo(w, ay);
+          ctx.stroke();
+        }
+        if (typeof summary.fpsMin === "number" && !Number.isNaN(summary.fpsMin)) {
+          const my = yFor(summary.fpsMin);
+          ctx.strokeStyle = rose;
+          ctx.beginPath();
+          ctx.moveTo(0, my);
+          ctx.lineTo(w, my);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Main FPS stroke
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        values.forEach(function (v, i) {
+          const x = values.length > 1 ? i * stepX : w / 2;
+          const y = yFor(v);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Scrubbing marker
+        if (typeof hoverIdx === "number" && hoverIdx >= 0 && hoverIdx < values.length) {
+          const hx = values.length > 1 ? hoverIdx * stepX : w / 2;
+          const hy = yFor(values[hoverIdx]);
+
+          ctx.strokeStyle = muted;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hx, padTop);
+          ctx.lineTo(hx, padTop + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      const chartCanvas = document.getElementById("fpsChart");
+      function handlePointer(e) {
+        if (!fpsSeries.length) return;
+        const rect = chartCanvas.getBoundingClientRect();
+        const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        const idx = fpsSeries.length > 1
+          ? Math.round((x / rect.width) * (fpsSeries.length - 1))
+          : 0;
+        const clamped = Math.max(0, Math.min(fpsSeries.length - 1, idx));
+        hoverReadout.textContent = `#${clamped + 1} / ${fpsSeries.length}  →  ${fpsSeries[clamped].toFixed(1)} FPS`;
+        drawFps(fpsSeries, (currentData && currentData.session && currentData.session.summary) || {}, clamped);
+      }
+
+      chartCanvas.addEventListener("pointermove", handlePointer);
+      chartCanvas.addEventListener("pointerdown", handlePointer);
+      chartCanvas.addEventListener("pointerleave", function () {
+        hoverReadout.textContent = "拖动或悬停图表查看单帧采样";
+        if (currentData) {
+          drawFps(fpsSeries, (currentData.session && currentData.session.summary) || {});
+        }
+      });
+
+      window.addEventListener("resize", function () {
+        if (currentData) {
+          drawFps(fpsSeries, (currentData.session && currentData.session.summary) || {});
+        }
+      });
+
+      if (typeof SessionBridge === "undefined") {
+        setDark(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        fail("SessionBridge 不可用：请从应用内打开本页");
+      } else {
+        try {
+          setDark(Boolean(SessionBridge.isDarkMode()));
+          const parsed = JSON.parse(SessionBridge.getSessionJson());
+          render(parsed);
+        } catch (err) {
+          fail("数据解析失败：" + (err && err.message ? err.message : String(err)));
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
