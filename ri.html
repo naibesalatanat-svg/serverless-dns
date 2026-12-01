@@ -618,7 +618,7 @@
 
     .bucket-row {
       display: grid;
-      grid-template-columns: 116px 1fr 94px;
+      grid-template-columns: 148px 1fr 94px;
       align-items: center;
       gap: 10px;
       font-family: var(--mono);
@@ -1542,7 +1542,12 @@
         $("targetDetail").textContent = `≥${cutoff.toFixed(0)} FPS: ${hits}/${state.fpsList.length} (${pct.toFixed(1)}%)`;
       }
 
-      // 5-FPS distribution from lowest FPS to highest FPS, omitting any 0% band
+      function fmtStepBound(v) {
+        const rounded = Math.round(v * 10) / 10;
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+      }
+
+      // Starts directly at lowest FPS and steps by +5 FPS up to highest FPS, omitting any 0% band
       function renderBuckets() {
         const list = state.fpsList;
         if (!list.length) {
@@ -1553,8 +1558,7 @@
 
         const minFps = Math.min(...list);
         const maxFps = Math.max(...list);
-        const startBand = Math.max(1, Math.floor((minFps - 1) / 5) * 5 + 1);
-        const endBand = Math.max(startBand + 4, Math.ceil(maxFps / 5) * 5);
+        const step = 5;
 
         const palette = [
           "var(--rose)", "var(--amber)", "var(--cyan)", "var(--blue)",
@@ -1562,36 +1566,35 @@
         ];
 
         const activeBands = [];
+        let low = minFps;
         let colorIdx = 0;
-        for (let low = startBand; low <= endBand; low += 5) {
-          const high = low + 4;
-          const count = list.filter((v) => v >= low && v <= high).length;
+
+        while (low <= maxFps + 1e-9) {
+          const high = +(low + step).toFixed(4);
+          const isLastBand = high >= maxFps - 1e-9;
+          const count = list.filter((v) =>
+            isLastBand ? (v >= low - 1e-9 && v <= maxFps + 1e-9) : (v >= low - 1e-9 && v < high - 1e-9)
+          ).length;
+
           if (count > 0) {
+            const displayHigh = isLastBand ? maxFps : high;
             activeBands.push({
-              label: `${low}–${high} FPS`,
+              label: `${fmtStepBound(low)}–${fmtStepBound(displayHigh)} FPS`,
               count,
               pct: (count / list.length) * 100,
               color: palette[colorIdx % palette.length]
             });
           }
+
+          low = high;
           colorIdx += 1;
         }
 
-        const aboveCount = list.filter((v) => v > endBand).length;
-        if (aboveCount > 0) {
-          activeBands.push({
-            label: `${endBand + 1}+ FPS`,
-            count: aboveCount,
-            pct: (aboveCount / list.length) * 100,
-            color: "var(--violet)"
-          });
-        }
-
         const total = list.length;
-        $("bucketSummary").textContent = `5-FPS steps · ${minFps.toFixed(1)}–${maxFps.toFixed(1)} FPS · ${activeBands.length} active · ${total} samples`;
+        $("bucketSummary").textContent = `${fmtStepBound(minFps)}–${fmtStepBound(maxFps)} FPS · +5 step · ${activeBands.length} active · ${total} samples`;
 
         if (!activeBands.length) {
-          $("bucketList").innerHTML = `<div class="empty-msg">No positive FPS samples in range.</div>`;
+          $("bucketList").innerHTML = `<div class="empty-msg">No FPS samples in range.</div>`;
           return;
         }
 
