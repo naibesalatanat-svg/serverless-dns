@@ -976,10 +976,12 @@
 
       var cpuFreqIdx = fields.indexOf("cpu_frequencies");
       var gpuFreqIdx = fields.indexOf("gpu_frequency");
+      var gpuLoadIdx = fields.indexOf("gpu_load");
       var ddrFreqIdx = fields.indexOf("ddr_freq");
 
       var cpuRowAvgsGhz = [];
       var gpuVals = [];
+      var gpuLoadVals = [];
       var ddrVals = [];
 
       for (var i = 0; i < rows.length; i++) {
@@ -1008,6 +1010,10 @@
           gpuVals.push(row[gpuFreqIdx]);
         }
 
+        if (gpuLoadIdx !== -1 && typeof row[gpuLoadIdx] === "number") {
+          gpuLoadVals.push(row[gpuLoadIdx]);
+        }
+
         if (ddrFreqIdx !== -1 && typeof row[ddrFreqIdx] === "number") {
           ddrVals.push(row[ddrFreqIdx]);
         }
@@ -1016,8 +1022,29 @@
       return {
         cpuGhz: getStats(cpuRowAvgsGhz),
         gpu: getStats(gpuVals),
+        gpuLoad: getStats(gpuLoadVals),
         ramClock: getStats(ddrVals)
       };
+    }
+
+    function formatGpuStats(freqStats, loadStats) {
+      var hasFreq = freqStats && typeof freqStats.max === "number" && freqStats.max > 0;
+      if (hasFreq) {
+        return (
+          "<div>Avg: <b>" + freqStats.avg.toFixed(0) + " MHz</b></div>" +
+          "<div>Min: <b>" + freqStats.min.toFixed(0) + " MHz</b></div>" +
+          "<div>Max: <b>" + freqStats.max.toFixed(0) + " MHz</b></div>"
+        );
+      }
+
+      var loadText = loadStats && loadStats.avg !== null && loadStats.max !== null
+        ? "Load Avg: <b>" + loadStats.avg.toFixed(0) + "%</b> (Max " + loadStats.max.toFixed(0) + "%)"
+        : "Load: <b>--</b>";
+
+      return (
+        "<div>Clock: <b>N/A (0 MHz)</b></div>" +
+        "<div>" + loadText + "</div>"
+      );
     }
 
     function formatStatBlock(title, stats, unit, decimals, tone) {
@@ -1037,6 +1064,17 @@
       );
     }
 
+    function formatGpuCard(res, tone) {
+      return (
+        '<div class="freq-card" style="--tone:' + tone + ';">' +
+          '<div class="freq-title">GPU Freq</div>' +
+          '<div class="freq-lines">' +
+            formatGpuStats(res.gpu, res.gpuLoad) +
+          "</div>" +
+        "</div>"
+      );
+    }
+
     function renderCombinedStats(data) {
       var el = document.getElementById("combined-stats");
       if (!el) return;
@@ -1045,14 +1083,20 @@
 
       el.innerHTML =
         formatStatBlock("CPU Freq (All Cores)", res.cpuGhz, "GHz", 2, "var(--blue)") +
-        formatStatBlock("GPU Freq", res.gpu, "MHz", 0, "var(--teal)") +
+        formatGpuCard(res, "var(--teal)") +
         formatStatBlock("RAM / DDR Clock", res.ramClock, "MHz", 0, "var(--violet)");
 
       var noteEl = document.getElementById("freqSummaryNote");
       if (noteEl) {
         var parts = [];
         if (res.cpuGhz.avg !== null) parts.push("CPU " + res.cpuGhz.avg.toFixed(2) + " GHz");
-        if (res.gpu.avg !== null) parts.push("GPU " + res.gpu.avg.toFixed(0) + " MHz");
+        if (res.gpu.max !== null && res.gpu.max > 0) {
+          parts.push("GPU " + res.gpu.avg.toFixed(0) + " MHz");
+        } else if (res.gpuLoad && res.gpuLoad.avg !== null) {
+          parts.push("GPU Load " + res.gpuLoad.avg.toFixed(0) + "%");
+        } else if (res.gpu.avg !== null) {
+          parts.push("GPU 0 MHz");
+        }
         if (res.ramClock.avg !== null) parts.push("RAM " + res.ramClock.avg.toFixed(0) + " MHz");
         noteEl.textContent = parts.length ? parts.join(" · ") : "No freq columns";
       }
@@ -1305,7 +1349,8 @@
             2200000 + (i % 5) * 80000, 2350000 + (i % 4) * 90000,
             2600000 + (i % 3) * 100000, 2900000 + (i % 2) * 120000
           ]);
-          const gpuFreq = 680 + (i % 6) * 45;
+          const gpuFreq = seed % 2 === 0 ? 0 : 680 + (i % 6) * 45;
+          const gpuLoad = 42 + (i % 18) * 2;
           const ddrFreq = 3733 + (i % 3) * 266;
 
           sumFps += fps;
@@ -1317,7 +1362,7 @@
           if (cpuTemp < minCpuTemp) minCpuTemp = cpuTemp;
           if (cpuTemp > maxCpuTemp) maxCpuTemp = cpuTemp;
 
-          rows.push([i + 1, +fps.toFixed(1), frameMs, powerW, batTemp, cpuTemp, cpuFreqsJson, gpuFreq, ddrFreq]);
+          rows.push([i + 1, +fps.toFixed(1), frameMs, powerW, batTemp, cpuTemp, cpuFreqsJson, gpuFreq, gpuLoad, ddrFreq]);
         }
 
         return {
@@ -1343,7 +1388,7 @@
             }
           },
           data: {
-            fields: ["idx", "fps", "frame_ms", "power_w", "bat_temp", "cpu_temp", "cpu_frequencies", "gpu_frequency", "ddr_freq"],
+            fields: ["idx", "fps", "frame_ms", "power_w", "bat_temp", "cpu_temp", "cpu_frequencies", "gpu_frequency", "gpu_load", "ddr_freq"],
             rows
           }
         };
